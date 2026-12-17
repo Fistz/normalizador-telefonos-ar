@@ -142,16 +142,13 @@ describe('normalizePhone - E.164 de los 0800 y 0810', () => {
     expect(codigos(r)).toContain('numero-nacional')
   })
 
-  test.each(['0800-357-123', '0800-357-12345'])(
-    '%s no tiene los 10 dígitos del plan: queda sin E.164 y explicado',
-    (raw) => {
-      const r = normalizePhone(raw, indLookup, indbloq)
-      expect(r.error).toBe(false)
-      expect(r.tipo).toBe('0800')
-      expect(r.e164).toBe('')
-      expect(codigos(r)).toContain('nacional-con-otro-largo')
-    },
-  )
+  test.each(['0800-357-12345'])('%s tiene dígitos de más: queda sin E.164 y explicado', (raw) => {
+    const r = normalizePhone(raw, indLookup, indbloq)
+    expect(r.error).toBe(false)
+    expect(r.tipo).toBe('0800')
+    expect(r.e164).toBe('')
+    expect(codigos(r)).toContain('nacional-con-otro-largo')
+  })
 
   test('heurística extranjero sin +: número español (34...)', () => {
     const r = normalizePhone('34612345678', indLookup, indbloq)

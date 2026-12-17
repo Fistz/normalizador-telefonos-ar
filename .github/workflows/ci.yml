@@ -10,6 +10,10 @@ on:
   # La tarea mensual de ENACOM lo lanza sobre la rama de su PR (ver enacom-mensual.yml).
   workflow_dispatch:
 
+# Solo lee el repo. Sin esto, el token del workflow tiene los permisos por defecto del repo.
+permissions:
+  contents: read
+
 jobs:
   ci:
     runs-on: ubuntu-latest

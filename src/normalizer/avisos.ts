@@ -13,6 +13,7 @@ type Simple =
   | 'sin-telefono'
   // Errores: la fila no sale para importar
   | 'muy-corto'
+  | 'numero-de-servicio'
   | 'no-es-telefono'
   | 'varios-en-el-campo'
   | 'todos-iguales'
@@ -74,6 +75,7 @@ export type CodigoAviso = Aviso['codigo']
 /** Los que abren un resultado con error. */
 const DE_ERROR = new Set<CodigoAviso>([
   'muy-corto',
+  'numero-de-servicio',
   'no-es-telefono',
   'varios-en-el-campo',
   'todos-iguales',

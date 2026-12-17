@@ -113,3 +113,51 @@ describe('dos números en una celda', () => {
     expect(r.certeza).toBe('Alta')
   })
 })
+
+describe('números de EE.UU. y Canadá escritos sin +', () => {
+  test.each(['1-212-555-0199', '1 212 555 0199', '1 2125550199', '12125550199'])(
+    '%s es probable extranjero, aunque el 1 esté separado',
+    (raw) => {
+      const r = normalize(raw)
+      expect(r.tipo).toBe('probable-extranjero')
+      expect(r.e164).toBe('+12125550199')
+    },
+  )
+
+  test.each(['1234567890', 'abc123def4567890'])(
+    '%s no es de EE.UU. ni de Canadá: después del 1 faltan dígitos',
+    (raw) => {
+      const r = normalize(raw)
+      expect(r.error).toBe(true)
+      expect(codigos(r)).not.toContain('probable-extranjero')
+    },
+  )
+
+  test('a un número argentino con un dígito de menos no se le sugiere el +1', () => {
+    // 11 + 7 dígitos: 1 y 8 dígitos no es un número de allá.
+    const r = normalize('11 2912 123')
+    expect(r.error).toBe(true)
+    expect(codigos(r)).toContain('longitud-inusual')
+    expect(codigos(r)).not.toContain('posible-extranjero')
+  })
+})
+
+describe('números de servicio de 3 dígitos', () => {
+  test.each(['911', '112', '107', '144'])('%s no es un número al que le falten dígitos', (raw) => {
+    const r = normalize(raw)
+    expect(r.error).toBe(true)
+    expect(codigos(r)).toEqual(['numero-de-servicio'])
+  })
+
+  test('otros números cortos siguen siendo muy cortos', () => {
+    expect(codigos(normalize('4512'))).toEqual(['muy-corto'])
+  })
+})
+
+describe('0800 y similares con dígitos de menos', () => {
+  test.each(['0800-357-123', '0810-357-12'])('%s es un error, no un número para revisar', (raw) => {
+    const r = normalize(raw)
+    expect(r.error).toBe(true)
+    expect(codigos(r)).toContain('nacional-incompleto')
+  })
+})

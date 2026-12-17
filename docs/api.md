@@ -90,6 +90,7 @@ Abren la lista de avisos de un resultado con `error: true`.
 | Código                     | Datos                               | Qué pasó                                                                                     |
 | -------------------------- | ----------------------------------- | -------------------------------------------------------------------------------------------- |
 | `muy-corto`                |                                     | Menos dígitos que cualquier número.                                                          |
+| `numero-de-servicio`       |                                     | Un número de servicio de 3 dígitos, como 911, 112 o 107. No es un teléfono para guardar.     |
 | `no-es-telefono`           |                                     | No parece un teléfono.                                                                       |
 | `varios-en-el-campo`       |                                     | Varios números que no se pudieron separar.                                                   |
 | `todos-iguales`            |                                     | Todos los dígitos son iguales.                                                               |
@@ -98,7 +99,7 @@ Abren la lista de avisos de un resultado con `error: true`.
 | `parece-fecha`             |                                     | Es una fecha.                                                                                |
 | `falta-caracteristica`     |                                     | Un número local sin característica que no se puede deducir.                                  |
 | `empieza-con-0-o-1`        |                                     | El número local empieza con 0 o 1, y ninguno empieza así.                                    |
-| `nacional-incompleto`      | `prefijo`                           | Un 0800 o similar con menos de 6 dígitos después.                                            |
+| `nacional-incompleto`      | `prefijo`                           | Un 0800 o similar con menos de 7 dígitos después.                                            |
 | `indicativo-no-reconocido` | `digitos`                           | No empieza con ninguna característica de ENACOM.                                             |
 | `longitud-inusual`         | `tiene`, `espera`, `caracteristica` | Tiene más o menos dígitos de los que van con esa característica.                             |
 | `no-figura`                | `numero`                            | Se lee bien, pero no cae en ningún bloque de ENACOM. El número armado queda en `sugerencia`. |
@@ -136,7 +137,7 @@ Abren la lista de avisos de un resultado con `error: true`.
 | `rango`                      | `hasta`          | Un rango (`… al 99`): se exporta el primero.                                           |
 | `heredada`                   | `caracteristica` | En una celda con varios, un número corto tomó la característica del anterior.          |
 | `numero-nacional`            | `prefijo`        | Un 0800, 0810, 0600 o 0610.                                                            |
-| `nacional-con-otro-largo`    | `prefijo`        | Un 0800 o similar que no tiene los 7 dígitos del plan. No se exporta.                  |
+| `nacional-con-otro-largo`    | `prefijo`        | Un 0800 o similar con más de los 7 dígitos del plan. No se exporta.                    |
 | `varios`                     | `cantidad`       | La celda trae varios teléfonos: cada uno está en `partes`.                             |
 | `sin-telefono`               |                  | La celda no trae un teléfono.                                                          |
 

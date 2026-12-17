@@ -34,7 +34,7 @@ El normalizador es determinístico: la misma entrada da siempre la misma salida,
 Requiere Node 22 o más nuevo. No está publicado en el registro de npm: se instala desde GitHub, con la versión fija.
 
 ```bash
-npm install github:Fistz/normalizador-telefonos-ar#v2.0.0
+npm install github:Fistz/normalizador-telefonos-ar#v2.1.0
 ```
 
 Al instalarlo, npm lo compila a JavaScript (`dist/`), así que se puede importar desde Node o desde un proyecto con bundler (Vite, webpack), en JavaScript o TypeScript.
