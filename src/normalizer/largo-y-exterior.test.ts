@@ -161,3 +161,17 @@ describe('0800 y similares con dígitos de menos', () => {
     expect(codigos(r)).toContain('nacional-incompleto')
   })
 })
+
+describe('un número que Excel pudo haber redondeado', () => {
+  test('12 o 13 dígitos solos que terminan en 00000 bajan a Media, con aviso', () => {
+    const r = normalize('5491153900000')
+    expect(r.e164).toBe('+5491153900000')
+    expect(r.certeza).toBe('Media')
+    expect(codigos(r)).toContain('posible-redondeo')
+  })
+
+  test('escrito con espacios o guiones no se toca: lo escribió una persona', () => {
+    const r = normalize('11 5390-0000')
+    expect(codigos(r)).not.toContain('posible-redondeo')
+  })
+})

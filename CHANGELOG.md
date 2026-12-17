@@ -7,6 +7,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versiones:
 ### Agrega
 
 - Aviso `numero-de-servicio`: 911, 112, 107 y los demás números de servicio de 3 dígitos. Antes salían como `muy-corto`, que da a entender que les faltan dígitos.
+- Aviso `posible-redondeo`: 12 o 13 dígitos solos que terminan en cinco ceros o más, como los que deja Excel al redondear un número que mostraba en notación científica. Antes salían con certeza Alta y sin aviso; ahora salen con certeza Media como mucho.
 
 ### Corrige
 

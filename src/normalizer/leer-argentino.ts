@@ -364,6 +364,14 @@ export function leerArgentino(
     certeza = 'Baja'
   }
 
+  // Excel muestra un número largo como 5,49xxxE+12 y, si se copia o se guarda así, los dígitos
+  // que no mostraba quedan en 0. Un número de 12 o 13 dígitos solos que termina
+  // en cinco ceros o más es casi seguro uno de esos: se lee, pero no con certeza Alta.
+  if (/^\d{12,13}$/.test(rawStr.trim()) && /0{5}$/.test(rawStr.trim())) {
+    avisos.push({ codigo: 'posible-redondeo' })
+    if (certeza === 'Alta') certeza = 'Media'
+  }
+
   return conAvisos(
     {
       original: rawStr,

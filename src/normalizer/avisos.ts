@@ -41,6 +41,7 @@ type Simple =
   | 'caracteristica-11-inferida'
   | 'cero-inicial'
   | 'quince-en-fijo'
+  | 'posible-redondeo'
   // Extranjeros
   | 'extranjero-verificar'
   | 'verificar-a-mano'

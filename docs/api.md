@@ -123,23 +123,24 @@ Abren la lista de avisos de un resultado con `error: true`.
 
 ### Cómo se leyó
 
-| Código                       | Datos            | Qué quiere decir                                                                       |
-| ---------------------------- | ---------------- | -------------------------------------------------------------------------------------- |
-| `codigo-pais`                | `prefijo`        | Traía el código de Argentina (`+54`, `0054`, `054` o `54`).                            |
-| `cero-inicial`               |                  | Traía el 0 de larga distancia.                                                         |
-| `celular-9`                  |                  | Traía el 9 de celular internacional.                                                   |
-| `celular-15`                 |                  | Traía el 15 de celular.                                                                |
-| `doble-9-y-15`               |                  | Traía el 9 y el 15 a la vez.                                                           |
-| `quince-sin-caracteristica`  |                  | Un 15 sin característica: se leyó como del 11.                                         |
-| `caracteristica-11-inferida` |                  | 8 dígitos sin característica que caen en un bloque del 11.                             |
-| `quince-en-fijo`             |                  | Traía 15, pero ENACOM registra el bloque como fijo: sale como fijo, con certeza Media. |
-| `interno`                    | `internos`       | Traía un interno, que no forma parte del número.                                       |
-| `rango`                      | `hasta`          | Un rango (`… al 99`): se exporta el primero.                                           |
-| `heredada`                   | `caracteristica` | En una celda con varios, un número corto tomó la característica del anterior.          |
-| `numero-nacional`            | `prefijo`        | Un 0800, 0810, 0600 o 0610.                                                            |
-| `nacional-con-otro-largo`    | `prefijo`        | Un 0800 o similar con más de los 7 dígitos del plan. No se exporta.                    |
-| `varios`                     | `cantidad`       | La celda trae varios teléfonos: cada uno está en `partes`.                             |
-| `sin-telefono`               |                  | La celda no trae un teléfono.                                                          |
+| Código                       | Datos            | Qué quiere decir                                                                                                               |
+| ---------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `codigo-pais`                | `prefijo`        | Traía el código de Argentina (`+54`, `0054`, `054` o `54`).                                                                    |
+| `cero-inicial`               |                  | Traía el 0 de larga distancia.                                                                                                 |
+| `celular-9`                  |                  | Traía el 9 de celular internacional.                                                                                           |
+| `celular-15`                 |                  | Traía el 15 de celular.                                                                                                        |
+| `doble-9-y-15`               |                  | Traía el 9 y el 15 a la vez.                                                                                                   |
+| `quince-sin-caracteristica`  |                  | Un 15 sin característica: se leyó como del 11.                                                                                 |
+| `caracteristica-11-inferida` |                  | 8 dígitos sin característica que caen en un bloque del 11.                                                                     |
+| `quince-en-fijo`             |                  | Traía 15, pero ENACOM registra el bloque como fijo: sale como fijo, con certeza Media.                                         |
+| `posible-redondeo`           |                  | 12 o 13 dígitos solos que terminan en 00000: puede ser un número que Excel redondeó (`5,49115E+12`). Certeza Media como mucho. |
+| `interno`                    | `internos`       | Traía un interno, que no forma parte del número.                                                                               |
+| `rango`                      | `hasta`          | Un rango (`… al 99`): se exporta el primero.                                                                                   |
+| `heredada`                   | `caracteristica` | En una celda con varios, un número corto tomó la característica del anterior.                                                  |
+| `numero-nacional`            | `prefijo`        | Un 0800, 0810, 0600 o 0610.                                                                                                    |
+| `nacional-con-otro-largo`    | `prefijo`        | Un 0800 o similar con más de los 7 dígitos del plan. No se exporta.                                                            |
+| `varios`                     | `cantidad`       | La celda trae varios teléfonos: cada uno está en `partes`.                                                                     |
+| `sin-telefono`               |                  | La celda no trae un teléfono.                                                                                                  |
 
 ### Del exterior
 
