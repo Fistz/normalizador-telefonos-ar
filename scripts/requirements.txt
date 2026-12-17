@@ -1,0 +1,4 @@
+# Lo que necesita scripts/actualizar-enacom.py para leer el Excel de ENACOM.
+# Versiones fijas: Dependabot propone las nuevas por PR (.github/dependabot.yml).
+openpyxl==3.1.5
+et-xmlfile==2.0.0

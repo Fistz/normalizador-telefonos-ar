@@ -1,0 +1,24 @@
+version: 2
+updates:
+  # Dependencias de npm (package.json / package-lock.json)
+  - package-ecosystem: 'npm'
+    directory: '/'
+    schedule:
+      interval: 'weekly'
+    open-pull-requests-limit: 5
+    groups:
+      # Agrupa las actualizaciones menores y de parches en un solo PR
+      minor-and-patch:
+        update-types: ['minor', 'patch']
+
+  # Las versiones fijas de scripts/requirements.txt (el script de ENACOM)
+  - package-ecosystem: 'pip'
+    directory: '/scripts'
+    schedule:
+      interval: 'weekly'
+
+  # Versiones de las acciones de GitHub usadas en .github/workflows
+  - package-ecosystem: 'github-actions'
+    directory: '/'
+    schedule:
+      interval: 'weekly'

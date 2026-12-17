@@ -1,0 +1,4 @@
+# Fin de línea LF en todos los archivos de texto, también al bajar el repo en Windows.
+# Sin esto, git en Windows (core.autocrlf=true) los deja con CRLF y Prettier, que pide LF,
+# marca como mal formateados archivos que en GitHub están bien.
+* text=auto eol=lf

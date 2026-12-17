@@ -1,0 +1,11 @@
+node_modules/
+.DS_Store
+Thumbs.db
+desktop.ini
+.env
+.env.local
+
+# Nunca subir bases con teléfonos de personas reales.
+*.xlsx
+*.csv
+dist/

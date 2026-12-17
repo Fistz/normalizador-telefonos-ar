@@ -1,0 +1,40 @@
+# Publica la versión cuando entra a main: si la versión de package.json todavía no tiene su tag
+# (por ejemplo v2.0.1), crea el tag y una release de GitHub con lo que dice el CHANGELOG.
+# Quien instala con `npm install github:Fistz/normalizador-telefonos-ar#v2.0.1` recibe esa
+# versión. Si la versión no cambió, no hace nada.
+
+name: Publicar versión
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: publicar-version
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Crear el tag y la release si faltan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(node -p "require('./package.json').version")
+          tag="v$version"
+          if git ls-remote --exit-code --tags origin "refs/tags/$tag" > /dev/null; then
+            echo "$tag ya existe: no hay nada para publicar."
+            exit 0
+          fi
+          # Las notas son la sección de esta versión en el CHANGELOG.
+          awk -v v="$version" '
+            $0 ~ "^## \\[" v "\\]" { dentro = 1; next }
+            dentro && /^## \[/ { exit }
+            dentro { print }
+          ' CHANGELOG.md > "$RUNNER_TEMP/notas.md"
+          gh release create "$tag" --target "$GITHUB_SHA" --title "$tag" --notes-file "$RUNNER_TEMP/notas.md"

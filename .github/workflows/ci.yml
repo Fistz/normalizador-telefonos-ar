@@ -1,0 +1,37 @@
+# Chequeos de cada PR y de cada push a main. Son los mismos que se corren a mano antes de abrir
+# un PR: si pasan acá, pasan en cualquier máquina.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  # La tarea mensual de ENACOM lo lanza sobre la rama de su PR (ver enacom-mensual.yml).
+  workflow_dispatch:
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run typecheck
+      - run: npm run test:run
+      # npm ci ya compiló dist/ (script prepare). Se prueba como lo usaría quien lo instala.
+      # Prueba que el paquete se importe como lo instala otra persona. El número cae en un bloque
+      # que ENACOM no asignó: el resultado es "no figura", y lo que importa es que corra.
+      - run: node ejemplos/uso-basico.mjs "0351 15 644-3579"
+
+      # Falla si la dependencia que se usa en producción (libphonenumber-js) tiene una
+      # vulnerabilidad alta o crítica. Las de desarrollo no frenan: Dependabot las actualiza.
+      - name: npm audit (producción)
+        run: npm audit --omit=dev --audit-level=high
