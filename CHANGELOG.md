@@ -2,6 +2,21 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versiones: [SemVer](https://semver.org/lang/es/).
 
+## [2.1.0]
+
+### Agrega
+
+- Aviso `numero-de-servicio`: 911, 112, 107 y los demás números de servicio de 3 dígitos. Antes salían como `muy-corto`, que da a entender que les faltan dígitos.
+- Aviso `posible-redondeo`: 12 o 13 dígitos solos que terminan en cinco ceros o más, como los que deja Excel al redondear un número que mostraba en notación científica. Antes salían con certeza Alta y sin aviso; ahora salen con certeza Media como mucho.
+
+### Corrige
+
+- `1234567890` y `abc123def4567890` salían como un número de EE.UU. o Canadá sin +. Ahora un número que empieza con 1 solo se toma como de allá si tiene su forma: 10 dígitos después del 1, y el primero y el cuarto de 2 a 9.
+- `11 5000 221` (un número del 11 al que le falta un dígito) sugería que podía ser de EE.UU. o Canadá (+1). Ya no lo sugiere: con la misma regla, no tiene la forma de un número de allá.
+- `1 212 555 0199` daba error y `1-212-555-0199` salía como probable extranjero. El 1 separado por un espacio se tomaba como un relleno. Ahora los dos salen igual.
+- Un 0800, 0810, 0600 o 0610 con 6 dígitos después del prefijo salía sin error, para revisar. Ahora es `nacional-incompleto`, como los que tienen menos.
+- El CI corre con permiso de solo lectura sobre el repo.
+
 ## [2.0.0]
 
 ### Cambia (rompe compatibilidad)

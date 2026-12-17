@@ -47,15 +47,26 @@ function buscarCaracteristica(
   return undefined
 }
 
+/** EE.UU. y Canadá: 1, característica de 3 dígitos y número de 7; ni la característica ni la central empiezan con 0 o 1. */
+const NANP = /^1[2-9]\d{2}[2-9]\d{6}$/
+
 /**
  * Un código de país que no sea el 54, seguido de al menos 7 dígitos y no más de `maximo`: sirve
  * para sospechar que es un número del exterior escrito sin «+».
+ *
+ * Con el 1 adelante no alcanza: tiene que tener la forma del plan de EE.UU. y Canadá, 10 dígitos
+ * después del 1 y el primero de 2 a 9. "1234567890" empieza con 1, pero +1 234567890 no es un
+ * número de allá, y "11 5000 221" es un número argentino al que le falta un dígito.
  */
 function buscarCodigoDePais(digits: string, maximo: number): string | undefined {
   for (const largo of [3, 2, 1]) {
     const codigo = digits.slice(0, largo)
     const resto = digits.slice(largo).length
-    if (COUNTRY_CODES[codigo] && codigo !== '54' && resto >= 7 && resto <= maximo) return codigo
+    if (COUNTRY_CODES[codigo] && codigo !== '54' && resto >= 7 && resto <= maximo) {
+      // El +1 es el código que más se confunde con un número argentino (11, 15): se pide la
+      // forma del plan de EE.UU. y Canadá.
+      return codigo === '1' && !NANP.test(digits) ? undefined : codigo
+    }
   }
   return undefined
 }
@@ -351,6 +362,14 @@ export function leerArgentino(
     certeza = 'Media'
   } else {
     certeza = 'Baja'
+  }
+
+  // Excel muestra un número largo como 5,49xxxE+12 y, si se copia o se guarda así, los dígitos
+  // que no mostraba quedan en 0. Un número de 12 o 13 dígitos solos que termina
+  // en cinco ceros o más es casi seguro uno de esos: se lee, pero no con certeza Alta.
+  if (/^\d{12,13}$/.test(rawStr.trim()) && /0{5}$/.test(rawStr.trim())) {
+    avisos.push({ codigo: 'posible-redondeo' })
+    if (certeza === 'Alta') certeza = 'Media'
   }
 
   return conAvisos(

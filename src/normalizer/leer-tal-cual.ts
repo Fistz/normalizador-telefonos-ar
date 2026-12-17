@@ -57,7 +57,14 @@ export function normalizarTalCual(
   // que se escribió.
   const sinRelleno = quitarRelleno(rawStr)
   if (sinRelleno !== rawStr) {
-    return { ...normalizePhone(sinRelleno, indLookup, indbloqData), original: rawStr }
+    const leidoSinRelleno = normalizePhone(sinRelleno, indLookup, indbloqData)
+    // "1 212 555 0199": el 1 separado parece un relleno, pero es el código de EE.UU. y Canadá.
+    // Si sin él no se lee nada, se lee con él, igual que "1-212-555-0199".
+    const todos = rawStr.replace(/\D/g, '')
+    if (leidoSinRelleno.error && /^\s*1\s/.test(rawStr) && /^1[2-9]\d{2}[2-9]\d{6}$/.test(todos)) {
+      return leerArgentino(rawStr, todos, [], indLookup, indbloqData)
+    }
+    return { ...leidoSinRelleno, original: rawStr }
   }
   const rellenoExtra = quitarRellenoExtra(rawStr)
   if (rellenoExtra !== rawStr) {
@@ -125,6 +132,11 @@ export function normalizarTalCual(
   const digits = sinInterno.replace(/\D/g, '')
 
   if (digits.length === 0) return errorResult(rawStr, { codigo: 'no-es-telefono' })
+  // 911, 112, 107, 144…: números de servicio de 3 dígitos. Se llaman así, sin característica, y
+  // no son un teléfono para guardar: no es que les falten dígitos.
+  if (/^(?:1\d\d|911)$/.test(digits) && /^[\d\s().-]+$/.test(sinInterno)) {
+    return errorResult(rawStr, { codigo: 'numero-de-servicio' })
+  }
   if (digits.length < 6) return errorResult(rawStr, { codigo: 'muy-corto' })
 
   if (allSameDigits(digits)) return errorResult(rawStr, { codigo: 'todos-iguales' })

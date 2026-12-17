@@ -27,13 +27,14 @@ export function leerNumeroNacional(
   if (/^0[68][01]0/.test(digits0800)) {
     const prefix = digits0800.slice(0, 4) // '0800', '0810', '0600' o '0610'
     const localPart = digits0800.slice(4)
-    if (localPart.length >= 6) {
+    // Con menos de 7 dígitos falta alguno: no es un número que se pueda llamar.
+    if (localPart.length >= 7) {
       const formatted =
-        localPart.length <= 7
+        localPart.length === 7
           ? `${prefix}-${localPart.slice(0, 3)}-${localPart.slice(3)}`
           : `${prefix}-${localPart}`
       // ENACOM: el número nacional tiene 10 dígitos (800 + 7). Su E.164 es +54 y esos 10
-      // dígitos, sin el 0 de discado nacional. Con otro largo no hay número que armar.
+      // dígitos, sin el 0 de discado nacional. Con dígitos de más no hay número que armar.
       const plan = localPart.length === 7
       const avisos: Aviso[] = plan
         ? [{ codigo: 'numero-nacional', prefijo: prefix }, ...avisoInterno]
@@ -51,7 +52,7 @@ export function leerNumeroNacional(
           localidad: 'Nacional',
           provincia: '-',
           tipo: prefix,
-          // Con otro largo no es un número del plan: queda para revisar.
+          // Con dígitos de más no es un número del plan: queda para revisar.
           certeza: plan ? ('Alta' as const) : ('Baja' as const),
           error: false,
         },
