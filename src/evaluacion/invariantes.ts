@@ -18,7 +18,7 @@ import { guion, puntos, type NumeroEnacom } from './muestra'
 
 const codigos = (r: NormalizeResult) => r.avisos.map((a) => a.codigo).join(', ')
 
-export interface Variante {
+interface Variante {
   id: string
   texto: (n: NumeroEnacom) => string
 }

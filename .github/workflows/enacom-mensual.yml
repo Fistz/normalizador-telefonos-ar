@@ -109,8 +109,9 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -c "$rama"
-          # Versión nueva (2.0.0 → 2.0.1) con su línea en el CHANGELOG. Al mergear el PR,
-          # publicar-version.yml crea el tag y la release.
+          # Versión nueva (2.0.0 → 2.0.1) con su línea en el CHANGELOG: fecha de hoy y link a la
+          # release (lo pide src/documentos.test.ts). Al mergear el PR, publicar-version.yml crea
+          # el tag y la release. Si el PR se mergea otro día, corregir la fecha antes.
           npm version patch --no-git-tag-version > /dev/null
           version=$(node -p "require('./package.json').version")
           node -e '
@@ -118,8 +119,12 @@ jobs:
             const [version, fecha] = process.argv.slice(1)
             const t = fs.readFileSync("CHANGELOG.md", "utf8")
             const i = t.indexOf("\n## [")
-            const nueva = `\n## [${version}]\n\n- Copia de ENACOM del ${fecha}.\n`
-            fs.writeFileSync("CHANGELOG.md", t.slice(0, i) + nueva + t.slice(i))
+            const hoy = new Date().toISOString().slice(0, 10)
+            const nueva = `\n## [${version}] - ${hoy}\n\n- Copia de ENACOM del ${fecha}.\n`
+            const repo = process.env.GITHUB_REPOSITORY
+            const link = `[${version}]: https://github.com/${repo}/releases/tag/v${version}\n`
+            const conLinks = t.replace(/^\[\d/m, (m) => link + m)
+            fs.writeFileSync("CHANGELOG.md", conLinks.slice(0, i) + nueva + conLinks.slice(i))
           ' "$version" "$fecha"
           git add datos/enacom_lookup.json package.json package-lock.json CHANGELOG.md
           git commit -m "feat(datos): copia de ENACOM del $fecha ($version)"

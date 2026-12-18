@@ -73,7 +73,7 @@ const RESERVADOS = /(?:5550[1-9]\d\d|79460\d\d\d)/
 
 const CANDIDATO = /(?<![A-Za-z0-9_.])\+?\d[\d ()\-.]*\d(?![A-Za-z0-9])/g
 
-export interface NumeroDeRelleno {
+interface NumeroDeRelleno {
   numero: string
   linea: number
   motivo: string

@@ -42,6 +42,20 @@ Lo mismo, en tandas, para listas grandes en el navegador: entre tanda y tanda ce
 
 La constante `'sin-telefono'`, el `tipo` de una celda vacía o con un relleno.
 
+## Tipos de TypeScript
+
+Para quien lo use desde TypeScript. En JavaScript no hace falta importarlos.
+
+| Tipo                       | Qué es                                                                                              |
+| -------------------------- | --------------------------------------------------------------------------------------------------- |
+| `NormalizeResult`          | El resultado de `normalizePhone` (ver abajo).                                                       |
+| `Tipo`                     | Los códigos posibles de `tipo` (ver abajo).                                                         |
+| `Certeza`                  | `'Alta' \| 'Media' \| 'Baja' \| '-'`.                                                               |
+| `Aviso`                    | Un aviso: `{ codigo, ...datos }`. Los datos de cada código están en las tablas de avisos.           |
+| `CodigoAviso`              | Solo el código de un aviso, como `'quince-en-fijo'`.                                                |
+| `EnacomData`               | Lo que devuelven `enacomDesdeJson` y `loadEnacom`: `{ indLookup, indbloqData }`.                    |
+| `IndEntry`, `IndbloqEntry` | Una fila de cada tabla: la característica (`localidad`, `provincia`, `tipo`) y el bloque de ENACOM. |
+
 ## El resultado (`NormalizeResult`)
 
 | Campo                    | Qué trae                                                                                                                                                                             |

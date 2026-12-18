@@ -10,7 +10,7 @@
 import type { Aviso } from './avisos.ts'
 import type { IndEntry } from './types.ts'
 
-export interface Rescate {
+interface Rescate {
   /** Los dígitos como se tendrían que haber escrito. */
   digitos: string
   /** Qué se rescató. */

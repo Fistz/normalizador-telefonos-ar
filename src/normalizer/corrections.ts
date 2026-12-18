@@ -8,7 +8,7 @@
  * Orden de aplicación: R1 → R2 → R3 → R4 (solo la primera que matchea).
  */
 
-export type CorrectionResult = {
+type CorrectionResult = {
   /** Dígitos corregidos, listos para continuar el pipeline de normalización. */
   corrected: string
   /** Qué regla se aplicó; va en los avisos del resultado. */

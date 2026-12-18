@@ -8,7 +8,7 @@
 
 import { parsePhoneNumberFromString } from 'libphonenumber-js/min'
 
-export interface ClasificacionExtranjero {
+interface ClasificacionExtranjero {
   pais: string
   valido: boolean
   tipo: 'celular' | 'fijo' | 'otro' | 'desconocido'
