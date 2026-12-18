@@ -66,13 +66,13 @@ Los teléfonos de este README y del repo no son de nadie: los que están complet
 
 ## Cómo está organizado
 
-| Carpeta           | Qué hay                                                                                                                                                                                                        |
-| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/normalizer/` | El algoritmo. `normalize.ts` es la entrada; `formatos.ts`, `corrections.ts`, `caracteristica-vieja.ts` y `sugerencias.ts` tienen las reglas de corrección. Cada archivo tiene sus tests al lado (`*.test.ts`). |
-| `src/evaluacion/` | La suite de evaluación: arma números a partir de los bloques de ENACOM y mide si se leen bien.                                                                                                                 |
-| `datos/`          | La copia de ENACOM (`enacom_lookup.json`) y la tabla oficial de características. De dónde sale cada dato: [docs/datos.md](docs/datos.md).                                                                      |
-| `scripts/`        | Actualizar los datos de ENACOM, evaluar y comparar contra otra versión.                                                                                                                                        |
-| `ejemplos/`       | Un ejemplo de uso.                                                                                                                                                                                             |
+| Carpeta           | Qué hay                                                                                                                                                                                                         |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/normalizer/` | El algoritmo. `normalize.ts` es la entrada; `formatos.ts`, `corrections.ts`, `caracteristica-vieja.ts` y `sugerencias.ts` tienen las reglas de corrección. Las pruebas (`*.test.ts`) están en la misma carpeta. |
+| `src/evaluacion/` | La suite de evaluación: arma números a partir de los bloques de ENACOM y mide si se leen bien.                                                                                                                  |
+| `datos/`          | La copia de ENACOM (`enacom_lookup.json`) y la tabla oficial de características. De dónde sale cada dato: [docs/datos.md](docs/datos.md).                                                                       |
+| `scripts/`        | Actualizar los datos de ENACOM, evaluar y comparar contra otra versión.                                                                                                                                         |
+| `ejemplos/`       | Un ejemplo de uso.                                                                                                                                                                                              |
 
 ## Cómo se mide
 
@@ -90,9 +90,9 @@ Qué promete, qué no y cómo está armada: [docs/evaluacion.md](docs/evaluacion
 2. Si encontraste un número que sale mal, agregá primero un test que lo muestre, con un número **inventado** de la misma forma (nunca el teléfono de una persona o de una empresa). Antes de subirlo, buscalo en la web.
 3. Corré los mismos chequeos que el CI:
    ```bash
-   npm run lint && npm run format:check && npm run typecheck && npm run test:run
+   npm run lint && npm run format:check && npm run typecheck && npm run test:run && npm run knip
    ```
-4. Corré `npm run comparar`. Escribe un número por cada bloque de ENACOM de varias formas y lo pasa por tu versión y por la de `main`: lista lo que antes salía bien y ahora sale distinto, y lo que tu cambio rescata de más. Tarda un par de minutos.
+4. Corré `npm run comparar`. Escribe un número por cada bloque de ENACOM de varias formas y lo pasa por tu versión y por la de `main`: lista lo que antes salía bien y ahora sale distinto, y lo que tu cambio rescata de más. Tarda menos de un minuto.
 5. Abrí un Pull Request contando qué caso resuelve. Si cambia la salida a propósito, explicá por qué.
 
 Ningún cambio entra a `main` sin la aprobación de quien mantiene el repo.

@@ -12,7 +12,7 @@ import { tieneAviso, type Aviso } from './avisos.ts'
 import { AREAS_CON_CUATRO } from './caracteristica-vieja.ts'
 import type { IndEntry, IndbloqEntry, NormalizeResult } from './types.ts'
 
-export interface Sugerencia {
+interface Sugerencia {
   e164: string
   aviso: Aviso
 }

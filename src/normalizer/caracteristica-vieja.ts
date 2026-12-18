@@ -42,7 +42,7 @@ export const AREAS_CON_CUATRO = new Set(
     .map((v) => v.nueva),
 )
 
-export interface PropuestaVieja {
+interface PropuestaVieja {
   /** Cómo se tendría que haber escrito, para volver a leerlo desde cero. */
   digitos: string
   /** La característica nueva: el resultado solo vale si ENACOM la confirma. */

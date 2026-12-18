@@ -15,7 +15,7 @@ import {
   type NumeroEnacom,
 } from './muestra'
 
-export interface Informe {
+interface Informe {
   copia: string
   muestra: NumeroEnacom[]
   invariantes: ResultadoInvariantes

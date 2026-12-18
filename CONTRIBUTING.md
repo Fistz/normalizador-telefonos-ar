@@ -18,11 +18,12 @@ npm run test:run
 npm run lint
 npm run format:check
 npm run typecheck
+npm run knip
 ```
 
 1. Hacé una copia del repo (_fork_) y una rama para tu cambio.
 2. Agregá una prueba que falle sin tu cambio y pase con él.
-3. Corré los cuatro chequeos de arriba.
+3. Corré los chequeos de arriba. El CI corre los mismos y además revisa el contenido del paquete y busca claves en la historia (gitleaks).
 4. Abrí un _pull request_ (el pedido para que tu cambio entre) y explicá qué entrada cambia de resultado.
 
 ## Reglas del código

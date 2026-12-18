@@ -4,6 +4,6 @@
 
 ## Chequeos
 
-- [ ] `npm run test:run`, `npm run lint`, `npm run format:check` y `npm run typecheck` pasan
+- [ ] `npm run test:run`, `npm run lint`, `npm run format:check`, `npm run typecheck` y `npm run knip` pasan
 - [ ] Agregué una prueba
 - [ ] No hay teléfonos ni datos reales

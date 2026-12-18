@@ -2,13 +2,13 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versiones: [SemVer](https://semver.org/lang/es/).
 
-## [2.1.1]
+## [2.1.1] - 2026-12-18
 
 ### Corrige
 
 - El aviso `numero-de-servicio` salía para cualquier número de 3 dígitos que empezara con 1, como `123`. Ahora sale solo para los servicios que existen: los de la tabla de códigos de servicios especiales de ENACOM (100, 101, 107, 144 y los demás) y el 911. Los otros vuelven a ser `muy-corto`, como antes de la 2.1.0.
 
-## [2.1.0]
+## [2.1.0] - 2026-12-17
 
 ### Agrega
 
@@ -23,7 +23,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versiones:
 - Un 0800, 0810, 0600 o 0610 con 6 dígitos después del prefijo salía sin error, para revisar. Ahora es `nacional-incompleto`, como los que tienen menos.
 - El CI corre con permiso de solo lectura sobre el repo.
 
-## [2.0.0]
+## [2.0.0] - 2026-12-17
 
 ### Cambia (rompe compatibilidad)
 
@@ -45,7 +45,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versiones:
 - `ejemplos/uso-basico.mjs` recibe los teléfonos como argumentos, en vez de traerlos escritos.
 - La tarea mensual de ENACOM lanza el CI sobre la rama de su PR: sin eso, `main` no lo dejaba entrar.
 
-## [1.0.0]
+## [1.0.0] - 2026-12-16
 
 Primera versión pública.
 
@@ -53,3 +53,7 @@ Primera versión pública.
 - Corrección de errores de carga comunes: característica repetida o escrita después del número, dígito o 0 de más, 15 escrito en un fijo, característica vieja (Res. 25/2011), varios números en una celda, rellenos, notación científica.
 - Suite de evaluación reproducible (`npm run eval`) y comparación contra otra versión (`npm run comparar`).
 - Actualización mensual de los datos de ENACOM con GitHub Actions.
+
+[2.1.1]: https://github.com/Fistz/normalizador-telefonos-ar/releases/tag/v2.1.1
+[2.1.0]: https://github.com/Fistz/normalizador-telefonos-ar/releases/tag/v2.1.0
+[2.0.0]: https://github.com/Fistz/normalizador-telefonos-ar/releases/tag/v2.0.0
