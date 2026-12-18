@@ -2,6 +2,12 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versiones: [SemVer](https://semver.org/lang/es/).
 
+## [2.1.1]
+
+### Corrige
+
+- El aviso `numero-de-servicio` salía para cualquier número de 3 dígitos que empezara con 1, como `123`. Ahora sale solo para los servicios que existen: los de la tabla de códigos de servicios especiales de ENACOM (100, 101, 107, 144 y los demás) y el 911. Los otros vuelven a ser `muy-corto`, como antes de la 2.1.0.
+
 ## [2.1.0]
 
 ### Agrega

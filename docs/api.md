@@ -89,8 +89,8 @@ Abren la lista de avisos de un resultado con `error: true`.
 
 | Código                     | Datos                               | Qué pasó                                                                                     |
 | -------------------------- | ----------------------------------- | -------------------------------------------------------------------------------------------- |
-| `muy-corto`                |                                     | Menos dígitos que cualquier número.                                                          |
-| `numero-de-servicio`       |                                     | Un número de servicio de 3 dígitos, como 911, 112 o 107. No es un teléfono para guardar.     |
+| `muy-corto`                |                                     | Menos dígitos que cualquier número, o 3 dígitos que no son un servicio, como 123.            |
+| `numero-de-servicio`       |                                     | Un servicio de 3 dígitos que existe, como 911, 107 o 144. No es un teléfono para guardar.    |
 | `no-es-telefono`           |                                     | No parece un teléfono.                                                                       |
 | `varios-en-el-campo`       |                                     | Varios números que no se pudieron separar.                                                   |
 | `todos-iguales`            |                                     | Todos los dígitos son iguales.                                                               |
