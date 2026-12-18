@@ -23,6 +23,7 @@ import { leerArgentino } from './leer-argentino.ts'
 import { leerExtranjero } from './leer-extranjero.ts'
 import { normalizePhone } from './normalize.ts'
 import { leerNumeroNacional } from './numeros-nacionales.ts'
+import { NUMEROS_DE_SERVICIO } from './numeros-de-servicio.ts'
 import { leerConCaracteristicaVieja } from './rescates.ts'
 import { exportable } from './resultado.ts'
 import type { IndEntry, IndbloqEntry, NormalizeResult } from './types.ts'
@@ -133,8 +134,9 @@ export function normalizarTalCual(
 
   if (digits.length === 0) return errorResult(rawStr, { codigo: 'no-es-telefono' })
   // 911, 112, 107, 144…: números de servicio de 3 dígitos. Se llaman así, sin característica, y
-  // no son un teléfono para guardar: no es que les falten dígitos.
-  if (/^(?:1\d\d|911)$/.test(digits) && /^[\d\s().-]+$/.test(sinInterno)) {
+  // no son un teléfono para guardar: no es que les falten dígitos. Solo los que existen: un 123
+  // suelto no es un servicio, es un número cortado.
+  if (NUMEROS_DE_SERVICIO.has(digits) && /^[\d\s().-]+$/.test(sinInterno)) {
     return errorResult(rawStr, { codigo: 'numero-de-servicio' })
   }
   if (digits.length < 6) return errorResult(rawStr, { codigo: 'muy-corto' })

@@ -1,6 +1,7 @@
 import { avisos, codigos } from './avisos-para-pruebas.ts'
 import { describe, test, expect } from 'vitest'
 import { normalizePhone } from './normalize.ts'
+import { NUMEROS_DE_SERVICIO } from './numeros-de-servicio.ts'
 import type { IndEntry, IndbloqEntry } from './types.ts'
 
 // Números armados con el Plan Fundamental de Numeración (Res. SC 46/97), la Res. SC 124/02 y
@@ -143,14 +144,35 @@ describe('números de EE.UU. y Canadá escritos sin +', () => {
 })
 
 describe('números de servicio de 3 dígitos', () => {
-  test.each(['911', '112', '107', '144'])('%s no es un número al que le falten dígitos', (raw) => {
-    const r = normalize(raw)
-    expect(r.error).toBe(true)
-    expect(codigos(r)).toEqual(['numero-de-servicio'])
+  test.each(['911', '112', '107', '144', '100', '168', '(107)', '1-4-4'])(
+    '%s no es un número al que le falten dígitos',
+    (raw) => {
+      const r = normalize(raw)
+      expect(r.error).toBe(true)
+      expect(codigos(r)).toEqual(['numero-de-servicio'])
+    },
+  )
+
+  test.each(Array.from(NUMEROS_DE_SERVICIO))('%s está en la lista y da el aviso', (raw) => {
+    expect(codigos(normalize(raw))).toEqual(['numero-de-servicio'])
   })
+
+  // Empezar con 1 no alcanza: solo los que ENACOM asignó son servicios. 132 se dio de baja.
+  test.each(['123', '104', '119', '132', '150', '199', '912'])(
+    '%s no es un servicio: es un número cortado',
+    (raw) => {
+      const r = normalize(raw)
+      expect(r.error).toBe(true)
+      expect(codigos(r)).toEqual(['muy-corto'])
+    },
+  )
 
   test('otros números cortos siguen siendo muy cortos', () => {
     expect(codigos(normalize('4512'))).toEqual(['muy-corto'])
+  })
+
+  test('todos los de la lista tienen 3 dígitos', () => {
+    for (const n of NUMEROS_DE_SERVICIO) expect(n).toMatch(/^\d{3}$/)
   })
 })
 
