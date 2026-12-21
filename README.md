@@ -2,7 +2,12 @@
 
 > Normalizes Argentine phone numbers to E.164 and tells landlines from mobiles, using ENACOM's public numbering plan. Docs are in Spanish.
 
-Una librería de JavaScript que recibe un teléfono argentino **escrito de cualquier forma** y lo devuelve **ordenado**: con el formato internacional (llamado E.164), y diciendo si es fijo o celular y de qué localidad es.
+Este es el motor de **[Contactos Listos](https://contactoslistos.com.ar)**, la web para limpiar bases de teléfonos sin programar. La web instala este paquete para leer y clasificar cada número. La lógica está en un repo público y aparte para que sea:
+
+- **Auditable:** podés ver cómo decide cada caso, con qué datos, qué pruebas pasa y en cuáles falla, antes de confiarle una base de contactos.
+- **Reutilizable:** podés instalarla en tu propio proyecto, con licencia MIT.
+
+Es una librería de JavaScript que recibe un teléfono argentino **escrito de cualquier forma** y lo devuelve **ordenado**: con el formato internacional (llamado E.164), y diciendo si es fijo o celular y de qué localidad es.
 
 | Así está en la lista       | Número ordenado                    | Tipo           | Localidad     | Certeza |
 | -------------------------- | ---------------------------------- | -------------- | ------------- | ------- |
@@ -85,7 +90,6 @@ Para usar el normalizador alcanza con este README y el manual de uso. Lo demás 
 | [Origen de los datos](docs/origen-de-los-datos.md) | De dónde salen los datos, qué límites tienen y cómo se actualizan.        |
 | [Prueba de calidad](docs/prueba-de-calidad.md)     | Cómo se comprueba que lee bien, con los resultados y los casos que falla. |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md)               | Cómo reportar un número mal leído o proponer un cambio.                   |
-| [`CHANGELOG.md`](CHANGELOG.md)                     | Qué cambió en cada versión.                                               |
 | [`LICENSE`](LICENSE)                               | El permiso legal para usar el código.                                     |
 
 ### Archivos de configuración
