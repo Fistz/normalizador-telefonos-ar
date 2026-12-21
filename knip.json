@@ -1,0 +1,5 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "entry": ["src/normalizer/index.ts", "scripts/*.{ts,mjs}", "ejemplos/*.mjs"],
+  "project": ["src/**/*.ts", "scripts/**/*.{ts,mjs}", "ejemplos/**/*.mjs"]
+}

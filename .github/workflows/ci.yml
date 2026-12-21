@@ -1,0 +1,62 @@
+# Chequeos de cada PR y de cada push a main. Son los mismos que se corren a mano antes de abrir
+# un PR: si pasan acá, pasan en cualquier máquina.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  # La tarea mensual de ENACOM lo lanza sobre la rama de su PR (ver enacom-mensual.yml).
+  workflow_dispatch:
+
+# Solo lee el repo. Sin esto, el token del workflow tiene los permisos por defecto del repo.
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          # Toda la historia, para que gitleaks revise cada commit y no solo el último.
+          fetch-depth: 0
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run typecheck
+      - run: npm run test:run
+      # Código sin usar: archivos que nadie importa, exports y dependencias de más.
+      - run: npm run knip
+      # npm ci ya compiló dist/ (script prepare). Se prueba como lo usaría quien lo instala.
+      # Prueba que el paquete se importe como lo instala otra persona. El número cae en un bloque
+      # que ENACOM no asignó: el resultado es "no figura", y lo que importa es que corra.
+      - run: node ejemplos/uso-basico.mjs "0351 15 644-3579"
+      # Que el paquete traiga solo lo necesario (dist/, los datos, README y LICENSE).
+      - run: node scripts/revisar-paquete.mjs
+
+      # gitleaks busca claves, tokens y contraseñas en toda la historia del repo. Se baja una
+      # versión fija y se controla su huella SHA-256 antes de usarla, para no correr un binario
+      # que alguien haya cambiado.
+      - name: gitleaks (claves en la historia)
+        env:
+          VERSION: 8.28.0
+          SHA256: a65b5253807a68ac0cafa4414031fd740aeb55f54fb7e55f386acb52e6a840eb
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/gitleaks.tar.gz" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v$VERSION/gitleaks_${VERSION}_linux_x64.tar.gz"
+          echo "$SHA256  $RUNNER_TEMP/gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/gitleaks.tar.gz" -C "$RUNNER_TEMP" gitleaks
+          "$RUNNER_TEMP/gitleaks" git --no-banner --redact .
+
+      # Falla si la dependencia que se usa en producción (libphonenumber-js) tiene una
+      # vulnerabilidad alta o crítica. Las de desarrollo no frenan.
+      - name: npm audit (producción)
+        run: npm audit --omit=dev --audit-level=high

@@ -1,0 +1,67 @@
+{
+  "name": "normalizador-telefonos-ar",
+  "version": "2.1.2",
+  "description": "Normaliza y clasifica teléfonos argentinos: E.164, localidad, provincia y tipo de línea, con la numeración pública de ENACOM",
+  "license": "MIT",
+  "author": "Fistz",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./datos/enacom_lookup.json": "./datos/enacom_lookup.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "datos/enacom_lookup.json"
+  ],
+  "sideEffects": false,
+  "keywords": [
+    "argentina",
+    "telefonos",
+    "e164",
+    "enacom",
+    "normalizacion",
+    "whatsapp"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "prepare": "npm run build",
+    "test": "vitest",
+    "test:run": "vitest run",
+    "lint": "eslint src scripts",
+    "typecheck": "tsc --noEmit",
+    "format": "prettier --write \"src/**/*.ts\" \"scripts/**/*.{ts,mjs}\" \"*.{ts,js,json,md}\"",
+    "format:check": "prettier --check \"src/**/*.ts\" \"scripts/**/*.{ts,mjs}\" \"*.{ts,js,json,md}\"",
+    "eval": "jiti scripts/evaluacion.ts",
+    "comparar": "jiti scripts/comparar-con-main.ts",
+    "knip": "knip"
+  },
+  "dependencies": {
+    "libphonenumber-js": "1.13.18"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "22.20.5",
+    "eslint": "^10.15.0",
+    "eslint-config-prettier": "^10.1.8",
+    "globals": "^17.14.0",
+    "jiti": "^2.7.0",
+    "knip": "^5.88.1",
+    "prettier": "^3.10.1",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.73.0",
+    "vitest": "5.1.2"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Fistz/normalizador-telefonos-ar.git"
+  }
+}

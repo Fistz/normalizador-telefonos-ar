@@ -1,0 +1,152 @@
+# Revisa una vez por mes si ENACOM publicó una copia nueva de "Asignaciones a la fecha".
+# Si hay copia nueva, la aplica con scripts/actualizar-enacom.py, corre los chequeos y abre un
+# PR asignado al dueño del repo (le llega un mail de GitHub). Si no hay, no hace nada.
+# Si algo falla (por ejemplo, ENACOM cambió la página), GitHub manda el mail de "workflow failed".
+#
+# En un PR que toca este archivo o los scripts, corre en modo --solo-mirar: prueba que ENACOM y
+# Georef respondan desde los servidores de GitHub, sin escribir nada.
+#
+# Requiere en Settings → Actions → General: "Allow GitHub Actions to create and approve pull requests".
+# Ver docs/origen-de-los-datos.md.
+
+name: ENACOM mensual
+
+on:
+  schedule:
+    - cron: '0 12 1 * *' # día 1 de cada mes, 12:00 UTC = 9:00 en Argentina
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - .github/workflows/enacom-mensual.yml
+      - scripts/actualizar-enacom.py
+      - scripts/generar-numeracion.py
+      - scripts/uniformar-lugares.mjs
+      - scripts/requirements.txt
+
+permissions:
+  contents: read
+
+concurrency: enacom-mensual
+
+jobs:
+  probar:
+    # Un PR que toca esta tarea solo prueba que ENACOM y Georef respondan: no escribe nada y
+    # corre sin permisos de escritura, también si el PR viene de un fork.
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Python con openpyxl
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet -r scripts/requirements.txt
+          echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
+
+      - name: Solo mirar (prueba en un PR)
+        run: |
+          python scripts/actualizar-enacom.py --solo-mirar
+          # Georef solo se baja cuando hay copia nueva: acá se prueba que responda.
+          curl -sSfL -o /dev/null -w "Georef responde: %{http_code}, %{size_download} bytes\n" \
+            https://apis.datos.gob.ar/georef/api/v2.0/localidades.csv
+
+  actualizar:
+    # Solo la tarea mensual escribe. En un PR (también de un fork) el job no corre con permisos de
+    # escritura: la prueba va en el job de abajo.
+    if: github.event_name != 'pull_request'
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write # para lanzar el CI sobre la rama del PR
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+
+      # Un entorno de Python propio: el Python del sistema no deja instalar paquetes.
+      - name: Python con openpyxl
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet -r scripts/requirements.txt
+          echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
+
+      - name: Actualizar la copia
+        id: actualizar
+        run: |
+          python scripts/actualizar-enacom.py | tee "$RUNNER_TEMP/salida.txt"
+          if git diff --quiet; then
+            echo "hay_cambios=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "hay_cambios=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      # Un PR abierto por esta tarea no dispara el CI (regla de GitHub), así que se chequea acá.
+      - name: Chequeos
+        if: steps.actualizar.outputs.hay_cambios == 'true'
+        run: |
+          npm ci
+          # Los resultados de docs/prueba-de-calidad.md dependen de la copia: se escriben de nuevo.
+          npm run eval -- --escribir
+          npm run lint
+          npm run typecheck
+          npm run test:run
+
+      - name: Abrir el PR
+        if: steps.actualizar.outputs.hay_cambios == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DUENO: ${{ github.repository_owner }}
+        run: |
+          fecha=$(node -p "require('./datos/enacom_lookup.json').meta.numeracion.copia")
+          rama="cambio/enacom-$fecha"
+          if git ls-remote --exit-code --heads origin "$rama" > /dev/null; then
+            echo "Ya existe la rama $rama: el PR de esta copia ya está abierto."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$rama"
+          # Versión nueva (2.0.0 → 2.0.1) con su línea en el CHANGELOG: fecha de hoy y link a la
+          # release (lo pide src/documentos.test.ts). Al mergear el PR, publicar-version.yml crea
+          # el tag y la release. Si el PR se mergea otro día, corregir la fecha antes.
+          npm version patch --no-git-tag-version > /dev/null
+          version=$(node -p "require('./package.json').version")
+          node -e '
+            const fs = require("fs")
+            const [version, fecha] = process.argv.slice(1)
+            const t = fs.readFileSync("CHANGELOG.md", "utf8")
+            const i = t.indexOf("\n## [")
+            const hoy = new Date().toISOString().slice(0, 10)
+            const nueva = `\n## [${version}] - ${hoy}\n\n- Copia de ENACOM del ${fecha}.\n`
+            const repo = process.env.GITHUB_REPOSITORY
+            const link = `[${version}]: https://github.com/${repo}/releases/tag/v${version}\n`
+            const conLinks = t.replace(/^\[\d/m, (m) => link + m)
+            fs.writeFileSync("CHANGELOG.md", conLinks.slice(0, i) + nueva + conLinks.slice(i))
+          ' "$version" "$fecha"
+          git add datos/enacom_lookup.json package.json package-lock.json CHANGELOG.md docs/prueba-de-calidad.md
+          git commit -m "feat(datos): copia de ENACOM del $fecha ($version)"
+          git push -u origin "$rama"
+          {
+            echo "Copia nueva de ENACOM (\"Asignaciones a la fecha\", guardada el $fecha). La abrió la tarea mensual \`enacom-mensual.yml\`."
+            echo
+            echo "## Salida del script"
+            echo
+            echo '```'
+            cat "$RUNNER_TEMP/salida.txt"
+            echo '```'
+            echo
+            echo "## Antes de mergear"
+            echo
+            echo "- [x] Lint, tipos y tests pasaron en la tarea (este PR no dispara el CI solo)."
+            echo "- [ ] Mirar las altas, bajas y cambios de tipo de arriba. Si hay bajas o cambios de tipo, revisar ejemplos."
+            echo "- [x] Versión nueva y línea en el CHANGELOG. Al mergear se publica sola (\`publicar-version.yml\`)."
+          } > "$RUNNER_TEMP/cuerpo.md"
+          gh pr create --title "Copia de ENACOM del $fecha" --body-file "$RUNNER_TEMP/cuerpo.md" --assignee "$DUENO"
+          # Un PR abierto con el token de Actions no dispara el CI, y main exige el chequeo "ci"
+          # para entrar: se lo lanza a mano sobre la rama nueva. Es la excepción que GitHub permite.
+          gh workflow run ci.yml --ref "$rama"

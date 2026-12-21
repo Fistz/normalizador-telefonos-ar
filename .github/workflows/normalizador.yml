@@ -1,0 +1,108 @@
+# Compara el normalizador del PR con el de main sobre toda la tabla de ENACOM.
+# Solo corre en los PRs que tocan el normalizador. Falla si algo que en main salía bien ahora
+# sale distinto, o si un formato mal escrito se rescata con otro número.
+#
+# Si el cambio de salida es a propósito (por ejemplo, un arreglo de reglas), quien revisa mira la
+# lista del resumen y le pone al PR la etiqueta "cambio-de-salida-revisado": el chequeo sigue
+# mostrando todo, pero pasa. Cada push nuevo saca la etiqueta, porque la revisión valía para el
+# código anterior.
+
+name: Normalizador contra main
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+    paths:
+      - 'src/normalizer/**'
+      - 'scripts/comparar-con-main.ts'
+      - '.github/workflows/normalizador.yml'
+
+permissions:
+  contents: read
+  pull-requests: write # para sacar la etiqueta en cada push nuevo
+
+concurrency:
+  group: normalizador-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  ETIQUETA: cambio-de-salida-revisado
+
+jobs:
+  comparar:
+    # Poner o sacar otra etiqueta no cambia nada: no vale la pena correr de nuevo.
+    if: >-
+      (github.event.action != 'labeled' && github.event.action != 'unlabeled') ||
+      github.event.label.name == 'cambio-de-salida-revisado'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      # El checkout trae solo el PR; el script necesita main para copiar su normalizador.
+      - name: Traer main
+        run: git fetch --no-tags --depth=1 origin main:refs/remotes/origin/main
+
+      # En un PR de un fork el token es de solo lectura y `gh pr edit` fallaría: ahí la etiqueta la
+      # saca quien revisa a mano, y el paso no rompe el chequeo de quien colabora.
+      - name: Sacar la etiqueta si hay código nuevo
+        id: etiqueta
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TIENE: ${{ contains(github.event.pull_request.labels.*.name, 'cambio-de-salida-revisado') }}
+          PR: ${{ github.event.pull_request.number }}
+          DESDE_FORK: ${{ github.event.pull_request.head.repo.full_name != github.repository }}
+        run: |
+          aprobado="$TIENE"
+          if [ "$TIENE" = "true" ] && [ "${{ github.event.action }}" = "synchronize" ]; then
+            if [ "$DESDE_FORK" = "false" ]; then
+              gh pr edit "$PR" --remove-label "$ETIQUETA"
+              echo "::notice::Hay código nuevo: se sacó la etiqueta $ETIQUETA. Revisar la lista de nuevo."
+            else
+              echo "::notice::Hay código nuevo en un PR de un fork: la etiqueta $ETIQUETA ya no vale; hay que sacarla a mano."
+            fi
+            aprobado=false
+          fi
+          echo "aprobado=$aprobado" >> "$GITHUB_OUTPUT"
+
+      - name: Comparar con main
+        env:
+          APROBADO: ${{ steps.etiqueta.outputs.aprobado }}
+        run: |
+          set +e
+          npx jiti scripts/comparar-con-main.ts | tee "$RUNNER_TEMP/salida.txt"
+          codigo=${PIPESTATUS[0]}
+          set -e
+
+          {
+            echo "## Normalizador contra main"
+            echo
+            echo '```'
+            cat "$RUNNER_TEMP/salida.txt"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          # Si el script se cortó antes de imprimir el resultado, es un error del script:
+          # la etiqueta no lo tapa.
+          if ! grep -q '^1\. Regresiones' "$RUNNER_TEMP/salida.txt"; then
+            echo "::error::La comparación no terminó (código $codigo). Mirar el log."
+            exit 1
+          fi
+
+          if [ "$codigo" -eq 0 ]; then
+            echo "Sin regresiones ni rescates equivocados." >> "$GITHUB_STEP_SUMMARY"
+          elif [ "$APROBADO" = "true" ]; then
+            echo "::warning::Hay cambios de salida, aprobados con la etiqueta $ETIQUETA."
+            echo "**Hay cambios de salida, aprobados con la etiqueta \`$ETIQUETA\`.**" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::error::Hay cambios de salida. Si son a propósito, revisar la lista y poner la etiqueta $ETIQUETA."
+            echo "**Hay cambios de salida.** Si son a propósito, revisar la lista y poner la etiqueta \`$ETIQUETA\` al PR." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi

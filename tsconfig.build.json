@@ -1,0 +1,17 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "rewriteRelativeImportExtensions": true,
+    "declaration": true,
+    "outDir": "dist",
+    "rootDir": "src/normalizer",
+    "types": []
+  },
+  "include": ["src/normalizer"],
+  "exclude": [
+    "src/normalizer/**/*.test.ts",
+    "src/normalizer/*-para-pruebas.ts",
+    "src/normalizer/numeros-de-prueba.ts"
+  ]
+}
