@@ -2,14 +2,10 @@
 
 > Normalizes Argentine phone numbers to E.164 and tells landlines from mobiles, using ENACOM's public numbering plan. Docs are in Spanish.
 
-Trabajo en ventas, y las listas de contactos suelen traer teléfonos escritos de cualquier forma: con un 15, sin característica, dos en la misma celda. Antes de cargarlas en un CRM o en WhatsApp hay que ordenarlas. Para eso hice este normalizador.
 
-Este es el motor de **[Contactos Listos](https://contactoslistos.com.ar)**, la web para limpiar bases de teléfonos sin programar. La web instala este paquete para leer y clasificar cada número. La lógica está en un repo público y aparte para que sea:
+Este es el motor de **[Contactos Listos](https://contactoslistos.com.ar)**. La web instala este paquete para leer y clasificar cada número.
 
-- **Auditable:** podés ver cómo decide cada caso, con qué datos, qué pruebas pasa y en cuáles falla, antes de confiarle una base de contactos.
-- **Reutilizable:** podés instalarla en tu propio proyecto, con licencia MIT.
-
-Es una librería de JavaScript que recibe un teléfono argentino **escrito de cualquier forma** y lo devuelve **ordenado**: con el formato internacional (llamado E.164), y diciendo si es fijo o celular y de qué localidad es.
+Es una librería de JavaScript que recibe un teléfono argentino **escrito de cualquier forma** y lo devuelve **ordenado**: con el formato internacional (llamado E.164), indicando si es fijo o celular y de qué localidad es.
 
 | Así está en la lista       | Número ordenado                    | Tipo           | Localidad     | Certeza |
 | -------------------------- | ---------------------------------- | -------------- | ------------- | ------- |
@@ -20,9 +16,11 @@ Es una librería de JavaScript que recibe un teléfono argentino **escrito de cu
 | `0351 422-xxxx / 612-xxxx` | `+54351422xxxx` y `+549351612xxxx` | fijo y celular | Córdoba       | Alta    |
 | `s/n`                      | (nada)                             | sin teléfono   |               |         |
 
-Las `x` ocupan el lugar de los últimos dígitos, para no publicar teléfonos de nadie. La certeza **Media** marca lo que conviene revisar: por ejemplo, en la cuarta fila alguien escribió un 15, pero ENACOM registra ese número como fijo.
+Las `x` ocupan el lugar de los últimos dígitos, para no publicar teléfonos de nadie. El nivel de certeza indica lo que conviene revisar. 
 
-Sirve para limpiar una lista de contactos antes de cargarla en un CRM o en WhatsApp. Corre en tu computadora: los teléfonos no se mandan a ningún servidor.
+Sirve para limpiar una lista de contactos antes de cargarla en un CRM o en WhatsApp. 
+
+Corre en tu computadora: los teléfonos no se mandan a ningún servidor.
 
 ## Cómo decide
 
@@ -33,12 +31,6 @@ ENACOM, el organismo que regula las telecomunicaciones en Argentina, reparte los
 3. Si sigue sin poder, no inventa: devuelve un error y un aviso que dice por qué. Si los dígitos admiten dos lecturas, elige una y avisa la otra, en los casos que [la prueba de calidad](docs/prueba-de-calidad.md#en-qué-casos-falla-o-duda) conoce.
 
 No comprueba si la línea está activa ni si tiene WhatsApp. ENACOM informa para qué se asignó el número, no quién lo usa hoy.
-
-## Lo que aprendí
-
-**El orden puede engañar.** `644-xxxx 0351` es un celular de Córdoba con la característica escrita al final. Leído de izquierda a derecha, el normalizador lo tomaba como un número de otro país. Ahora reconoce que las partes están invertidas.
-
-**Cómo está escrito no dice qué es.** Alguien puede anotar un 15, como si fuera un celular, en un número que ENACOM registra como fijo. En vez de elegir en silencio, el normalizador lo devuelve con certeza Media y avisa que conviene revisarlo.
 
 ## Cómo se usa
 
