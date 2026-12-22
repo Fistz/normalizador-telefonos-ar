@@ -97,12 +97,14 @@ describe('cada archivo del repo está explicado', () => {
       .filter((l) => l.startsWith('| '))
       .flatMap((l) => [...l.split('|')[1].matchAll(/`([^`]+)`/g)].map((m) => m[1]))
 
-  test('todo lo que hay en la carpeta principal está en el README', () => {
+  test('todo lo que hay en la carpeta principal está explicado', () => {
     const raiz = new Set(enGit.map((r) => (r.includes('/') ? r.split('/')[0] + '/' : r)))
     raiz.delete('README.md')
-    const tablas = explicados('README.md').filter((x) => /^[.\w-]+\/?$/.test(x))
+    const tablas = [...explicados('README.md'), ...explicados('CONTRIBUTING.md')].filter((x) =>
+      /^[.\w-]+\/?$/.test(x),
+    )
     expect([...raiz].filter((x) => !tablas.includes(x))).toEqual([])
-    // Y al revés: el README no explica nada que ya no exista.
+    // Y al revés: no se explica nada que ya no exista.
     const nombrados = tablas.filter((x) => x.endsWith('/') || /^\.|\.\w+$|^LICENSE$/.test(x))
     expect(nombrados.filter((x) => !raiz.has(x))).toEqual([])
   })
