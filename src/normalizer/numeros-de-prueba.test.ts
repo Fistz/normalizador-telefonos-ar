@@ -21,7 +21,6 @@ describe('los números escritos en el repo no pueden ser de nadie', () => {
     const rutas = [
       ...['src', 'scripts', 'docs', 'ejemplos', '.github'].flatMap((c) => archivos(c)),
       'README.md',
-      'CHANGELOG.md',
       'CONTRIBUTING.md',
     ]
     const faltas = rutas.flatMap((ruta) =>

@@ -2,7 +2,9 @@
 
 > Normalizes Argentine phone numbers to E.164 and tells landlines from mobiles, using ENACOM's public numbering plan. Docs are in Spanish.
 
-Una librería de JavaScript que recibe un teléfono argentino **escrito de cualquier forma** y lo devuelve **ordenado**: con el formato internacional (llamado E.164), y diciendo si es fijo o celular y de qué localidad es.
+Este es el motor de **[Contactos Listos](https://contactoslistos.com.ar)**. La web instala este paquete para leer y clasificar cada número.
+
+Es una librería de JavaScript que recibe un teléfono argentino **escrito de cualquier forma** y lo devuelve **ordenado**: con el formato internacional (llamado E.164), indicando si es fijo o celular y de qué localidad es.
 
 | Así está en la lista       | Número ordenado                    | Tipo           | Localidad     | Certeza |
 | -------------------------- | ---------------------------------- | -------------- | ------------- | ------- |
@@ -13,9 +15,11 @@ Una librería de JavaScript que recibe un teléfono argentino **escrito de cualq
 | `0351 422-xxxx / 612-xxxx` | `+54351422xxxx` y `+549351612xxxx` | fijo y celular | Córdoba       | Alta    |
 | `s/n`                      | (nada)                             | sin teléfono   |               |         |
 
-Las `x` ocupan el lugar de los últimos dígitos, para no publicar teléfonos de nadie. La certeza **Media** marca lo que conviene revisar: por ejemplo, en la cuarta fila alguien escribió un 15, pero ENACOM registra ese número como fijo.
+Las `x` ocupan el lugar de los últimos dígitos, para no publicar teléfonos de nadie. El nivel de certeza indica lo que conviene revisar.
 
-Sirve para limpiar una lista de contactos antes de cargarla en un CRM o en WhatsApp. Corre en tu computadora: los teléfonos no se mandan a ningún servidor.
+Sirve para limpiar una lista de contactos antes de cargarla en un CRM o en WhatsApp.
+
+Corre en tu computadora: los teléfonos no se mandan a ningún servidor.
 
 ## Cómo decide
 
@@ -62,48 +66,17 @@ npm install
 node ejemplos/uso-basico.mjs "0351 15 612-xxxx"
 ```
 
-## Qué hay en este repo
+## Documentos
 
-Para usar el normalizador alcanza con este README y el manual de uso. Lo demás es para quien quiera revisarlo o cambiarlo.
+Para usar el normalizador alcanza con este README y el manual de uso.
 
-### Carpetas
-
-| Carpeta     | Qué tiene                                                                                                                                                                    |
-| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/`      | El código, con sus pruebas. [Qué hace cada archivo](src/README.md).                                                                                                          |
-| `datos/`    | `enacom_lookup.json` es la copia de ENACOM que usa el normalizador. `indicativos-enacom.json` es la tabla oficial de características: sirve para armar y controlar la copia. |
-| `docs/`     | Los tres documentos de abajo.                                                                                                                                                |
-| `ejemplos/` | Un programa corto que usa el normalizador, para copiar o probar.                                                                                                             |
-| `scripts/`  | Programas para mantener el repo, como el que actualiza los datos. [Qué hace cada uno](scripts/README.md).                                                                    |
-| `.github/`  | Tareas que GitHub corre solo (los chequeos de cada cambio, la actualización mensual de ENACOM, la publicación de versiones) y las plantillas para reportar un problema.      |
-
-### Documentos
-
-| Documento                                          | Qué responde                                                              |
-| -------------------------------------------------- | ------------------------------------------------------------------------- |
-| [Manual de uso](docs/manual-de-uso.md)             | Qué funciones hay, qué devuelven y qué significa cada aviso.              |
-| [Origen de los datos](docs/origen-de-los-datos.md) | De dónde salen los datos, qué límites tienen y cómo se actualizan.        |
-| [Prueba de calidad](docs/prueba-de-calidad.md)     | Cómo se comprueba que lee bien, con los resultados y los casos que falla. |
-| [`CONTRIBUTING.md`](CONTRIBUTING.md)               | Cómo reportar un número mal leído o proponer un cambio.                   |
-| [`CHANGELOG.md`](CHANGELOG.md)                     | Qué cambió en cada versión.                                               |
-| [`LICENSE`](LICENSE)                               | El permiso legal para usar el código.                                     |
-
-### Archivos de configuración
-
-Están sueltos en la carpeta principal porque cada herramienta los busca ahí.
-
-| Archivo               | Para qué sirve                                                                                  |
-| --------------------- | ----------------------------------------------------------------------------------------------- |
-| `package.json`        | Nombre, versión, comandos y dependencias (el código de terceros que usa).                       |
-| `package-lock.json`   | La versión exacta de cada dependencia, para que a todos se les instale lo mismo. Lo genera npm. |
-| `tsconfig.json`       | Cómo se revisa el código, que está en TypeScript (JavaScript con tipos).                        |
-| `tsconfig.build.json` | Cómo se convierte a JavaScript al instalarlo.                                                   |
-| `vitest.config.ts`    | Vitest, que corre las pruebas.                                                                  |
-| `eslint.config.js`    | ESLint, que busca errores comunes en el código.                                                 |
-| `.prettierrc`         | Prettier, que mantiene parejo el formato del código.                                            |
-| `knip.json`           | Knip, que busca código que nadie usa.                                                           |
-| `.gitignore`          | Qué archivos no se suben nunca, como las planillas con teléfonos.                               |
-| `.gitattributes`      | Que los archivos sean iguales en Windows, Mac y Linux.                                          |
+| Documento                                          | Qué responde                                                                     |
+| -------------------------------------------------- | -------------------------------------------------------------------------------- |
+| [Manual de uso](docs/manual-de-uso.md)             | Qué funciones hay, qué devuelven y qué significa cada aviso.                     |
+| [Origen de los datos](docs/origen-de-los-datos.md) | De dónde salen los datos, qué límites tienen y cómo se actualizan.               |
+| [Prueba de calidad](docs/prueba-de-calidad.md)     | Cómo se comprueba que lee bien, con los resultados y los casos que falla.        |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md)               | Cómo reportar un número mal leído, proponer un cambio y qué hay en cada carpeta. |
+| [`LICENSE`](LICENSE)                               | El permiso legal para usar el código.                                            |
 
 ## Licencia y atribuciones
 

@@ -97,12 +97,14 @@ describe('cada archivo del repo está explicado', () => {
       .filter((l) => l.startsWith('| '))
       .flatMap((l) => [...l.split('|')[1].matchAll(/`([^`]+)`/g)].map((m) => m[1]))
 
-  test('todo lo que hay en la carpeta principal está en el README', () => {
+  test('todo lo que hay en la carpeta principal está explicado', () => {
     const raiz = new Set(enGit.map((r) => (r.includes('/') ? r.split('/')[0] + '/' : r)))
     raiz.delete('README.md')
-    const tablas = explicados('README.md').filter((x) => /^[.\w-]+\/?$/.test(x))
+    const tablas = [...explicados('README.md'), ...explicados('CONTRIBUTING.md')].filter((x) =>
+      /^[.\w-]+\/?$/.test(x),
+    )
     expect([...raiz].filter((x) => !tablas.includes(x))).toEqual([])
-    // Y al revés: el README no explica nada que ya no exista.
+    // Y al revés: no se explica nada que ya no exista.
     const nombrados = tablas.filter((x) => x.endsWith('/') || /^\.|\.\w+$|^LICENSE$/.test(x))
     expect(nombrados.filter((x) => !raiz.has(x))).toEqual([])
   })
@@ -120,48 +122,5 @@ describe('cada archivo del repo está explicado', () => {
     const readme = leer('README.md')
     const docs = enGit.filter((r) => r.startsWith('docs/'))
     expect(docs.filter((r) => !readme.includes(`](${r})`))).toEqual([])
-  })
-})
-
-describe('CHANGELOG', () => {
-  const changelog = leer('CHANGELOG.md')
-  const versiones = [...changelog.matchAll(/^## \[([^\]]+)\](.*)$/gm)].map((m) => ({
-    version: m[1],
-    resto: m[2],
-  }))
-
-  test('la última versión es la de package.json', () => {
-    const { version } = JSON.parse(leer('package.json')) as { version: string }
-    expect(versiones[0].version).toBe(version)
-  })
-
-  // La 1.0.0 no tiene release en GitHub: solo lleva fecha.
-  const SIN_RELEASE = ['1.0.0']
-
-  test('cada versión tiene fecha y un link a su release', () => {
-    const malas = versiones
-      .filter(({ version, resto }) => {
-        if (SIN_RELEASE.includes(version)) return !/^ - \d{4}-\d{2}-\d{2}$/.test(resto)
-        const fecha = resto.match(/^ - (\d{4}-\d{2}-\d{2})$/)
-        const link = new RegExp(
-          `^\\[${version.replace(/\./g, '\\.')}\\]: https://github\\.com/\\S+/releases/tag/v${version.replace(/\./g, '\\.')}$`,
-          'm',
-        )
-        return !fecha || Number.isNaN(Date.parse(fecha[1])) || !link.test(changelog)
-      })
-      .map((v) => v.version)
-    expect(malas).toEqual([])
-  })
-
-  test('las versiones van de la más nueva a la más vieja, sin repetirse', () => {
-    const numeros = versiones.map((v) => v.version.split('.').map(Number))
-    for (let i = 1; i < numeros.length; i++) {
-      const [a, b] = [numeros[i - 1], numeros[i]]
-      const mayor = a[0] - b[0] || a[1] - b[1] || a[2] - b[2]
-      expect(
-        mayor,
-        `${versiones[i - 1].version} antes que ${versiones[i].version}`,
-      ).toBeGreaterThan(0)
-    }
   })
 })

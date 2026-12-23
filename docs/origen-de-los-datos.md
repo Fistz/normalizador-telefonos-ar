@@ -46,7 +46,7 @@ Después:
 
 Una vez por mes: `.github/workflows/enacom-mensual.yml` corre el día 1 a las 9:00 (hora de Argentina).
 
-- **Si hay copia nueva**, actualiza los resultados de la [prueba de calidad](prueba-de-calidad.md), corre lint, tipos y tests, sube la versión (por ejemplo de 2.0.0 a 2.0.1), agrega la línea en el CHANGELOG y abre un PR con la salida del script. Conviene mirar las bajas y los cambios de tipo si los hay.
+- **Si hay copia nueva**, actualiza los resultados de la [prueba de calidad](prueba-de-calidad.md), corre lint, tipos y tests, sube la versión (por ejemplo de 2.0.0 a 2.0.1), y abre un PR con la salida del script. Conviene mirar las bajas y los cambios de tipo si los hay.
 - **Al mergear ese PR**, `.github/workflows/publicar-version.yml` crea el tag (`v2.0.1`) y la release. Quien instaló una versión fija la cambia por la nueva para recibir los datos. Lo mismo pasa con cualquier PR que cambie la versión de `package.json`.
 - **Si no hay**, no hace nada.
 - **Si falla** (ENACOM cambió la página, no respondió, o un test falló), GitHub manda el mail de "workflow failed". La salida queda en la pestaña Actions.
