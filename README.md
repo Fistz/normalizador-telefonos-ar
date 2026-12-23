@@ -2,7 +2,6 @@
 
 > Normalizes Argentine phone numbers to E.164 and tells landlines from mobiles, using ENACOM's public numbering plan. Docs are in Spanish.
 
-
 Este es el motor de **[Contactos Listos](https://contactoslistos.com.ar)**. La web instala este paquete para leer y clasificar cada número.
 
 Es una librería de JavaScript que recibe un teléfono argentino **escrito de cualquier forma** y lo devuelve **ordenado**: con el formato internacional (llamado E.164), indicando si es fijo o celular y de qué localidad es.
@@ -16,9 +15,9 @@ Es una librería de JavaScript que recibe un teléfono argentino **escrito de cu
 | `0351 422-xxxx / 612-xxxx` | `+54351422xxxx` y `+549351612xxxx` | fijo y celular | Córdoba       | Alta    |
 | `s/n`                      | (nada)                             | sin teléfono   |               |         |
 
-Las `x` ocupan el lugar de los últimos dígitos, para no publicar teléfonos de nadie. El nivel de certeza indica lo que conviene revisar. 
+Las `x` ocupan el lugar de los últimos dígitos, para no publicar teléfonos de nadie. El nivel de certeza indica lo que conviene revisar.
 
-Sirve para limpiar una lista de contactos antes de cargarla en un CRM o en WhatsApp. 
+Sirve para limpiar una lista de contactos antes de cargarla en un CRM o en WhatsApp.
 
 Corre en tu computadora: los teléfonos no se mandan a ningún servidor.
 
