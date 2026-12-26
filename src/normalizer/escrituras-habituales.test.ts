@@ -91,8 +91,14 @@ describe('9 después de la característica', () => {
     expect(normalize('+54 11 9 4729-0505').e164).toBe('')
   })
 
-  test('sin +54 o con el 9 pegado al número no se adivina', () => {
-    expect(normalize('341 9 655-0808').e164).toBe('')
+  test.each(['0341 9 607-0808', '341 9 6070808'])('sin +54 también: %s', (raw) => {
+    const r = normalize(raw)
+    expect(r.e164).toBe('+5493416070808')
+    expect(r.certeza).toBe('Media')
+    expect(codigos(r)).toContain('nueve-despues')
+  })
+
+  test('con el 9 pegado al número no se adivina', () => {
     expect(normalize('+54 341 96550808').e164).toBe('')
   })
 })

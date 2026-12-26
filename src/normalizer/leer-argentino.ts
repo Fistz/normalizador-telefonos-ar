@@ -233,7 +233,7 @@ export function leerArgentino(
 
     if (!matchedInd) {
       // Heurística: ¿posible número extranjero sin '+'?
-      // Si tiene 11 o 12 dígitos, empieza con un prefijo de país conocido (distinto de 54) y
+      // Si tiene de 11 a 13 dígitos (un celular de Brasil con su código tiene 13), empieza con un prefijo de país conocido (distinto de 54) y
       // libphonenumber lo da por válido, mejor clasificarlo como probable extranjero que tirarlo
       // como error genérico. Con 10 no se arma: es el largo de un número completo sin código de
       // país en varios lugares, y tomar los primeros dígitos como código inventaría otro.
@@ -241,7 +241,7 @@ export function leerArgentino(
       // sin + ni 00 no se lo sugiere como de Reino Unido, Noruega o Suiza.
       if (
         digitsOriginal.length >= 11 &&
-        digitsOriginal.length <= 12 &&
+        digitsOriginal.length <= 13 &&
         !digitsOriginal.startsWith('4')
       ) {
         const cc = buscarCodigoDePais(digitsOriginal, 11)

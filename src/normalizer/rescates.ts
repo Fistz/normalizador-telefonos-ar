@@ -65,7 +65,7 @@ export function leerConCaracteristicaAtras(
 }
 
 /**
- * "+54 341 9 697-2579". Solo con +54, con el 9 suelto y si ENACOM dice que el bloque es
+ * "0341 9 697-2579" o "+54 341 9 697-2579". Con el 9 suelto y si ENACOM dice que el bloque es
  * celular. En un bloque fijo el 9 contradice al padrón y no se adivina.
  */
 export function leerConNueveDespues(
@@ -74,7 +74,7 @@ export function leerConNueveDespues(
   indbloqData: Record<string, IndbloqEntry>,
 ): NormalizeResult | null {
   const sinInterno = removeExtension(rawStr)
-  const m = sinInterno.match(/^\+\s*54[\s.-]*\(?0?(\d{2,4})\)?[\s.-]+9[\s.-]+(\d[\d\s.-]*)$/)
+  const m = sinInterno.match(/^(?:\+\s*54[\s.-]*)?\(?0?(\d{2,4})\)?[\s.-]+9[\s.-]+(\d[\d\s.-]*)$/)
   if (!m || !indLookup[m[1]]) return null
   const nuevo = normalizarTalCual(
     `+54 9 ${m[1]} ${m[2]}${rawStr.slice(sinInterno.length)}`,

@@ -26,6 +26,7 @@ import {
   leerConNueveDespues,
 } from './rescates.ts'
 import { exportable, leido, noFigura } from './resultado.ts'
+import { clasificarExtranjero } from './extranjeros.ts'
 import { sugerirNumero } from './sugerencias.ts'
 import type { IndEntry, IndbloqEntry, NormalizeResult } from './types.ts'
 
@@ -76,7 +77,14 @@ export function normalizePhone(
   const r = normalizarTalCual(raw, indLookup, indbloqData)
   // Dos casos en que los mismos dígitos admiten otra lectura: se avisa, sin cambiar el número.
   if (leido(r)) return avisarVieja(r, rawStr, indLookup, indbloqData)
-  if (r.tipo === 'extranjero') return avisarDobleCero(r, rawStr, indLookup, indbloqData)
+  if (r.tipo === 'extranjero') {
+    return avisarSinCodigo(
+      avisarDobleCero(r, rawStr, indLookup, indbloqData),
+      rawStr,
+      indLookup,
+      indbloqData,
+    )
+  }
 
   // Va antes del corte de los números con +: es el único formato mal escrito que se rescata ahí.
   const conNueve = leerConNueveDespues(rawStr, indLookup, indbloqData)
@@ -104,6 +112,8 @@ export function normalizePhone(
     const actualizado = leerConCaracteristicaVieja(pegada + interno, indLookup, indbloqData)
     if (actualizado) return { ...actualizado, original: rawStr }
   }
+  // Es válido entero en otro país: no se le saca el principio para que entre como argentino.
+  if (r.tipo === 'probable-extranjero') return r
   // Si ningún rescate da un número asignado, el primero bien armado queda como sugerencia.
   let rescateNoFigura: NormalizeResult | null = null
   for (const rescate of rescatesPosibles(sinInterno, indLookup)) {
@@ -181,6 +191,23 @@ function avisarVieja(
   if (!otra || !exportable(otra) || otra.e164 === r.e164) return r
   const certeza = r.certeza === 'Alta' ? 'Media' : r.certeza
   return conAvisos({ ...r, certeza }, [...r.avisos, { codigo: 'otra-lectura', numero: otra.e164 }])
+}
+
+/**
+ * "+11 4xxx xxxx": con + y sin el 54. Si no existe en ningún otro país y sin el + es un número
+ * argentino, se avisa cuál, sin cambiar lo que vino escrito.
+ */
+function avisarSinCodigo(
+  r: NormalizeResult,
+  rawStr: string,
+  indLookup: Record<string, IndEntry>,
+  indbloqData: Record<string, IndbloqEntry>,
+): NormalizeResult {
+  if (!rawStr.startsWith('+') || /^\+\s*54/.test(rawStr)) return r
+  if (clasificarExtranjero(rawStr.replace(/\D/g, ''))?.valido) return r
+  const otra = normalizarTalCual(rawStr.slice(1), indLookup, indbloqData)
+  if (!leido(otra) || !exportable(otra)) return r
+  return conAvisos(r, [...r.avisos, { codigo: 'otra-lectura', numero: otra.e164 }])
 }
 
 /** "00..." se lee como llamada al exterior, pero puede ser un número argentino con un 0 de más. */
