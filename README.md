@@ -36,7 +36,7 @@ No comprueba si la línea está activa ni si tiene WhatsApp. ENACOM informa para
 Hace falta Node 22 o más nuevo. Se instala desde GitHub:
 
 ```bash
-npm install github:Fistz/normalizador-telefonos-ar#v2.2.1
+npm install github:Fistz/normalizador-telefonos-ar#v2.3.0
 ```
 
 ```js

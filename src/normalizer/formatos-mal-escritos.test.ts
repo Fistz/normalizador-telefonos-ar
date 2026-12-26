@@ -297,3 +297,27 @@ describe('un texto con dígitos después del número', () => {
     expect(codigos(r)).not.toContain('texto-aparte')
   })
 })
+
+// Números de bloques que ENACOM no asignó.
+describe('sin + o con el + mal puesto', () => {
+  test.each(['55 11 3123 4567', '55 11 91234 5678'])(
+    '%s es válido en otro país: no se arma como argentino',
+    (entrada) => {
+      const r = normalize(entrada)
+      expect(r.tipo).toBe('probable-extranjero')
+      expect(r.e164).toBe('+' + entrada.replace(/\D/g, ''))
+    },
+  )
+})
+
+describe('con + y sin el 54', () => {
+  test('si no existe afuera y es argentino, avisa cuál sin cambiar lo escrito', () => {
+    const r = normalize('+351 9113579')
+    expect(r.e164).toBe('+3519113579')
+    expect(avisos(r)).toContainEqual({ codigo: 'otra-lectura', numero: '+5493519113579' })
+  })
+
+  test('un número válido en su país no lleva el aviso', () => {
+    expect(codigos(normalize('+598 99 123 456'))).not.toContain('otra-lectura')
+  })
+})
