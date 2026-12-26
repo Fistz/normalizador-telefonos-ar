@@ -31,11 +31,3 @@ export function clasificarExtranjero(digits: string): ClasificacionExtranjero | 
     new Intl.DisplayNames(['es'], { type: 'region' }).of(numero.country) ?? numero.country
   return { pais, valido: numero.isValid(), tipo }
 }
-
-/**
- * "55 xxxx xxxx": así se escribe en México un número de una característica de 2 dígitos (55 y 56
- * en Ciudad de México, 33 en Guadalajara, 81 en Monterrey). El primer separador tiene que ser un
- * espacio: "55-xxxx 2291" puede ser un número argentino con la característica atrás.
- */
-export const pareceDeMexico = (texto: string) =>
-  /^\(?(?:55|56|33|81)\)? \d{4}[ -]\d{4}$/.test(texto.trim())

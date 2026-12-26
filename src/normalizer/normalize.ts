@@ -9,7 +9,6 @@
  */
 
 import { conAvisos } from './avisos.ts'
-import { pareceDeMexico } from './extranjeros.ts'
 import { viejaPegada } from './caracteristica-vieja.ts'
 import {
   normalizarVarios,
@@ -78,10 +77,6 @@ export function normalizePhone(
   // Dos casos en que los mismos dígitos admiten otra lectura: se avisa, sin cambiar el número.
   if (leido(r)) return avisarVieja(r, rawStr, indLookup, indbloqData)
   if (r.tipo === 'extranjero') return avisarDobleCero(r, rawStr, indLookup, indbloqData)
-
-  // Leído como argentino, sería un número con la característica atrás: "55 xxxx 2291" daría un
-  // celular de la 2291.
-  if (pareceDeMexico(rawStr)) return r
 
   // Va antes del corte de los números con +: es el único formato mal escrito que se rescata ahí.
   const conNueve = leerConNueveDespues(rawStr, indLookup, indbloqData)

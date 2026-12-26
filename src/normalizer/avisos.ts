@@ -64,8 +64,6 @@ export type Aviso =
   | { codigo: 'libphonenumber'; valido: boolean; tipo: 'celular' | 'fijo' | 'otro' | 'desconocido' }
   | { codigo: 'probable-extranjero'; prefijo: string; pais: string }
   | { codigo: 'posible-extranjero'; prefijo: string; pais: string }
-  /** Escrito como en `pais`, sin su código (`prefijo`). Acompaña a `indicativo-no-reconocido`. */
-  | { codigo: 'falta-codigo-de-pais'; prefijo: string; pais: string }
   /** Lo que venía escrito después del número. */
   | { codigo: 'texto-aparte'; texto: string }
   | { codigo: 'rango'; hasta: string }
