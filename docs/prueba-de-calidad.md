@@ -37,7 +37,7 @@ Entre paréntesis está la fila de los resultados del final donde se ve cada cas
 1. **Característica vieja, toda pegada** (`vieja-pegada`). Algunas características cambiaron con la Resolución 25/2011. Si vienen pegadas al número y los mismos dígitos forman un número vigente, gana el vigente, con certeza Media y el aviso `otra-lectura` que muestra la otra opción.
 2. **Un 0 de más pegado a la característica** (`doble-cero-pegado`). `00` es también el prefijo para llamar al exterior. Si lo que sigue es un número válido de otro país, queda como extranjero. Si sin ese 0 es un número argentino, el aviso `otra-lectura` lo muestra.
 3. **Extranjeros escritos sin `+` ni `00`** (`extranjero-sin-mas`). No hay forma segura de reconocerlos: `34` es España, pero también el comienzo de características argentinas como la 341 y la 342. Alguno puede salir como un número argentino.
-4. **Ocho dígitos sin característica** (`local-8`). Se leen como del 11 (AMBA) si ese bloque existe, porque es la única característica con números de 8 dígitos. Salen con el aviso `caracteristica-11-inferida`.
+4. **Ocho dígitos sin característica** (`local-8`). Se leen como del 11 (AMBA) si ese bloque existe, porque es la única característica con números de 8 dígitos. Salen con certeza Media y el aviso `caracteristica-11-inferida`.
 5. **La certeza puede bajar aunque el número esté bien.** Un 15 delante de la característica, o en un número que ENACOM registra como fijo, da el mismo número con certeza Media en vez de Alta.
 6. **La tabla de características viejas no se controla acá.** Sale de la Resolución 25/2011 y hay que compararla con la norma.
 
@@ -92,7 +92,7 @@ Banco:
   nacional | casos 32 | lectura 32/32 | tipo 32/32 | tipo si lee 32/32 | abstención — | violaciones 0
   nacional-incompleto | casos 32 | lectura — | tipo — | tipo si lee — | abstención 32/32 | violaciones 0
   extranjero | casos 8 | lectura 8/8 | tipo 8/8 | tipo si lee — | abstención — | violaciones 0
-  extranjero-sin-mas | casos 32 | lectura — | tipo 20/32 | tipo si lee — | abstención 31/32 | violaciones 0
+  extranjero-sin-mas | casos 32 | lectura — | tipo 7/32 | tipo si lee — | abstención 31/32 | violaciones 0
   ambiguo | casos 32 | lectura — | tipo — | tipo si lee — | abstención 32/32 | violaciones 0
   no-asignado | casos 32 | lectura — | tipo — | tipo si lee — | abstención 32/32 | violaciones 0
   basura | casos 33 | lectura — | tipo — | tipo si lee — | abstención 33/33 | violaciones 0
@@ -104,13 +104,13 @@ Banco:
   truncado | casos 32 | lectura — | tipo — | tipo si lee — | abstención — | violaciones 0
     abstenido 32, en las 18 zonas 5
   inventado | casos 32 | lectura — | tipo — | tipo si lee — | abstención — | violaciones 0
-    abstenido 26, extranjero 6
+    abstenido 29, extranjero 3
 Lectura, categorías con E.164 esperado: 447/456
 Lectura de bloque ENACOM (incluye los patrones que hoy fallan): 407/416
 Tipo de bloque ENACOM, sobre todos los casos: 408/416
 Tipo de bloque ENACOM, cuando el E.164 ya coincidió: 407/407
 Tipo de numeración nacional (0800/0810): 32/32
-Tipo extranjero: 28/40
+Tipo extranjero: 15/40
 Abstención, donde se espera no exportar un geográfico: 192/193
 ```
 

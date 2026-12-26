@@ -35,8 +35,14 @@ describe('8 dígitos sin característica: solo puede ser AMBA', () => {
     const r = normalize(raw)
     expect(r.e164).toBe(e164)
     expect(r.tipo).toBe('celular')
-    expect(r.certeza).toBe('Alta')
+    // El 11 lo puso el normalizador, no quien escribió el número.
+    expect(r.certeza).toBe('Media')
+    expect(codigos(r)).toContain('caracteristica-11-inferida')
     expect(r.error).toBe(false)
+  })
+
+  test('con el 11 escrito la certeza sigue en Alta', () => {
+    expect(normalize('11 5390-2121').certeza).toBe('Alta')
   })
 
   test('15 + 6 dígitos es ambiguo: puede ser de cualquier característica de 4', () => {

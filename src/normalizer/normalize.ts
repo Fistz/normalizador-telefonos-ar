@@ -9,6 +9,7 @@
  */
 
 import { conAvisos } from './avisos.ts'
+import { pareceDeMexico } from './extranjeros.ts'
 import { viejaPegada } from './caracteristica-vieja.ts'
 import {
   normalizarVarios,
@@ -78,6 +79,10 @@ export function normalizePhone(
   if (leido(r)) return avisarVieja(r, rawStr, indLookup, indbloqData)
   if (r.tipo === 'extranjero') return avisarDobleCero(r, rawStr, indLookup, indbloqData)
 
+  // Leído como argentino, sería un número con la característica atrás: "55 xxxx 2291" daría un
+  // celular de la 2291.
+  if (pareceDeMexico(rawStr)) return r
+
   // Va antes del corte de los números con +: es el único formato mal escrito que se rescata ahí.
   const conNueve = leerConNueveDespues(rawStr, indLookup, indbloqData)
   if (conNueve) return conNueve
@@ -120,6 +125,17 @@ export function normalizePhone(
           : nuevo.certeza
     return conAvisos({ ...nuevo, original: rawStr, certeza }, [rescate.aviso, ...nuevo.avisos])
   }
+  const aparte = separarTextoFinal(sinInterno)
+  if (aparte) {
+    const solo = normalizePhone(aparte.numero, indLookup, indbloqData)
+    if (exportable(solo)) {
+      const certeza = solo.certeza === 'Alta' ? 'Media' : solo.certeza
+      return conAvisos({ ...solo, original: rawStr, certeza }, [
+        ...solo.avisos,
+        { codigo: 'texto-aparte', texto: aparte.texto + interno },
+      ])
+    }
+  }
   const partido =
     partirEnVarios(rawStr, indLookup, indbloqData) ??
     partirEnDos(rawStr, indLookup, indbloqData) ??
@@ -137,6 +153,20 @@ export function normalizePhone(
   )
   if (!propuesta) return noFigura(partido) || !rescateNoFigura ? partido : rescateNoFigura
   return conAvisos({ ...partido, sugerencia: propuesta.e164 }, [...partido.avisos, propuesta.aviso])
+}
+
+/**
+ * "0351 422-xxxx (llamar después de las 18)": un número completo y después un texto con dígitos
+ * que no son de un teléfono. Null si el texto trae 6 dígitos seguidos o más: puede ser otro número.
+ */
+function separarTextoFinal(s: string): { numero: string; texto: string } | null {
+  for (const { index } of s.matchAll(/\p{L}/gu)) {
+    const numero = s.slice(0, index).replace(/\D+$/, '')
+    if ((numero.match(/\d/g) ?? []).length < 10) continue
+    const texto = s.slice(numero.length).trim()
+    return /\d/.test(texto) && !/\d(?:[\s.-]*\d){5}/.test(texto) ? { numero, texto } : null
+  }
+  return null
 }
 
 /**
