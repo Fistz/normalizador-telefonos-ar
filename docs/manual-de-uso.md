@@ -133,7 +133,7 @@ Abren la lista de avisos de un resultado con `error: true`.
 | `gratuito-de-mas`              | Una característica delante de un 0800 o similar.                                                                    |
 | `digito-de-mas`                | La característica tenía un dígito de más.                                                                           |
 | `nueve-despues`                | El 9 de celular estaba después de la característica.                                                                |
-| `invertidos`                   | La característica estaba después del número.                                                                        |
+| `invertidos`                   | La característica estaba después del número. No se prueba con `xx xxxx xxxx` ni `xxx xxx xxxx`: ahí va adelante.    |
 | `caracteristica-vieja`         | Una característica que cambió con la Resolución 25/2011.                                                            |
 | `regla` (`regla`: `R1` a `R4`) | Una corrección sobre los dígitos: 54 repetido (R1), 9 repetido (R2), 0 de más en un fijo (R3) o en un celular (R4). |
 
@@ -162,15 +162,14 @@ Abren la lista de avisos de un resultado con `error: true`.
 
 ### Del exterior
 
-| Código                 | Datos             | Qué quiere decir                                                                                                |
-| ---------------------- | ----------------- | --------------------------------------------------------------------------------------------------------------- |
-| `extranjero`           | `prefijo`, `pais` | El código de país y, si está en la tabla, su nombre.                                                            |
-| `extranjero-verificar` |                   | No se controla contra la numeración de ese país: conviene mirarlo.                                              |
-| `libphonenumber`       | `valido`, `tipo`  | Lo que dice la librería libphonenumber-js de ese número.                                                        |
-| `probable-extranjero`  | `prefijo`, `pais` | Sin `+` ni `00`, no se lee como argentino, tiene 11 o 12 dígitos y es válido en ese país.                       |
-| `posible-extranjero`   | `prefijo`, `pais` | Acompaña a `longitud-inusual`: el número podría ser de ese país.                                                |
-| `falta-codigo-de-pais` | `prefijo`, `pais` | Acompaña a `indicativo-no-reconocido`: está escrito como en México (`55 xxxx xxxx`), sin su código. No se arma. |
-| `verificar-a-mano`     |                   | Hay que mirarlo antes de usarlo.                                                                                |
+| Código                 | Datos             | Qué quiere decir                                                                          |
+| ---------------------- | ----------------- | ----------------------------------------------------------------------------------------- |
+| `extranjero`           | `prefijo`, `pais` | El código de país y, si está en la tabla, su nombre.                                      |
+| `extranjero-verificar` |                   | No se controla contra la numeración de ese país: conviene mirarlo.                        |
+| `libphonenumber`       | `valido`, `tipo`  | Lo que dice la librería libphonenumber-js de ese número.                                  |
+| `probable-extranjero`  | `prefijo`, `pais` | Sin `+` ni `00`, no se lee como argentino, tiene 11 o 12 dígitos y es válido en ese país. |
+| `posible-extranjero`   | `prefijo`, `pais` | Acompaña a `longitud-inusual`: el número podría ser de ese país.                          |
+| `verificar-a-mano`     |                   | Hay que mirarlo antes de usarlo.                                                          |
 
 ### Sugerencias
 

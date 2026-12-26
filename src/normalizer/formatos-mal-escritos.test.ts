@@ -230,26 +230,22 @@ describe('0810 de cargo compartido', () => {
   })
 })
 
-// Después de la característica, un número de México no empieza con 0: estos no son de nadie.
-describe('escrito como en México, sin el código de país', () => {
-  test.each(['55 0912 3579', '56 0912 3579', '33 0912 3579', '81 0912-3579', '(55) 0912 3579'])(
-    '%s no arma ningún número y avisa de dónde puede ser',
-    (entrada) => {
-      const r = normalize(entrada)
-      expect(r.error).toBe(true)
-      expect(r.e164).toBe('')
-      expect(avisos(r)).toContainEqual({
-        codigo: 'falta-codigo-de-pais',
-        prefijo: '52',
-        pais: 'México',
-      })
-    },
-  )
-
-  test('aunque termine como una característica argentina', () => {
-    const r = normalize('55 0912 2291')
+// Un número con una característica que no existe en Argentina puede ser de cualquier país.
+describe('la característica adelante no es argentina', () => {
+  test.each([
+    '55 0912 3579',
+    '21 0912-3579',
+    '(61) 0912 3579',
+    // Aunque los últimos cuatro sean una característica argentina.
+    '55 0912 2291',
+    '21 0912 2291',
+    '(61) 0912 2291',
+    '555 091 2291',
+  ])('%s no arma ningún número', (entrada) => {
+    const r = normalize(entrada)
+    expect(r.error).toBe(true)
     expect(r.e164).toBe('')
-    expect(codigos(r)).toContain('falta-codigo-de-pais')
+    expect(codigos(r)).toEqual(['indicativo-no-reconocido'])
   })
 
   test('agrupado de otra forma, la característica escrita atrás se sigue rescatando', () => {

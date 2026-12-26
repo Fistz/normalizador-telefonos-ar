@@ -91,6 +91,14 @@ function quincePegado(texto: string, indicativos: Record<string, IndEntry>): Res
 const NUMERO_SOLO = '(\\d{6,8}|\\d{2,4}[-. ]\\d{3,4})'
 
 /**
+ * "xx xxxx xxxx" o "xxx xxx xxxx": diez dígitos con el primer grupo separado por un espacio, como se
+ * escribe un número con la característica adelante. Si esa característica no existe en Argentina, no
+ * se busca otra en los últimos dígitos: puede ser un número de cualquier otro país.
+ */
+const caracteristicaAdelante = (texto: string) =>
+  /^\(?(?:\d{2}\)? \d{4}|\d{3}\)? \d{3})[-. ]\d{4}$/.test(texto)
+
+/**
  * Los rescates posibles para un número que no se pudo leer, en orden de confianza. Recibe el
  * texto sin el interno, porque las reglas miran dónde está el espacio que separa la
  * característica del número.
@@ -110,7 +118,7 @@ export function rescatesPosibles(texto: string, indicativos: Record<string, IndE
 
   // "4412345 0320". Primero el número (6 a 8 dígitos) y después la característica.
   const invertido = texto.trim().match(new RegExp(`^${NUMERO_SOLO}\\s+\\(?0?(\\d{2,4})\\)?$`))
-  if (invertido) {
+  if (invertido && !caracteristicaAdelante(texto.trim())) {
     const numero = invertido[1].replace(/\D/g, '')
     const caract = invertido[2]
     if (indicativos[caract] && /^[2-9]/.test(numero) && caract.length + numero.length === 10) {

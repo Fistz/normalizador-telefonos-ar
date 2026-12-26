@@ -6,7 +6,7 @@
 import { type Aviso, conAvisos } from './avisos.ts'
 import { COUNTRY_CODES } from './constants.ts'
 import { applyCorrections } from './corrections.ts'
-import { clasificarExtranjero, pareceDeMexico } from './extranjeros.ts'
+import { clasificarExtranjero } from './extranjeros.ts'
 import { errorResult } from './helpers.ts'
 import type { Certeza, IndEntry, IndbloqEntry, NormalizeResult } from './types.ts'
 
@@ -267,11 +267,7 @@ export function leerArgentino(
           )
         }
       }
-      const motivos: Aviso[] = [{ codigo: 'indicativo-no-reconocido', digitos: digits }]
-      if (pareceDeMexico(rawStr)) {
-        motivos.push({ codigo: 'falta-codigo-de-pais', prefijo: '52', pais: COUNTRY_CODES['52'] })
-      }
-      return errorResult(rawStr, ...motivos)
+      return errorResult(rawStr, { codigo: 'indicativo-no-reconocido', digitos: digits })
     }
   }
 
