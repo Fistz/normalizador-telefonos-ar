@@ -70,6 +70,7 @@ export const BLOQUES_DE_PRUEBA: Record<string, IndbloqEntry> = {
   '221405': { localidad: 'La Plata', tipo: 'FIJO', indicativo: '221' },
   '223401': { localidad: 'Mar del Plata', tipo: 'CEL', indicativo: '223' },
   '223405': { localidad: 'Mar del Plata', tipo: 'FIJO', indicativo: '223' },
+  '229155': { localidad: 'Miramar', tipo: 'CEL', indicativo: '2291' },
   '230413': { localidad: 'Pilar', tipo: 'FIJO', indicativo: '230' },
   '230414': { localidad: 'Pilar', tipo: 'FIJO', indicativo: '230' },
   '260407': { localidad: 'San Rafael', tipo: 'FIJO', indicativo: '260' },

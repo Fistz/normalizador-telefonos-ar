@@ -229,3 +229,75 @@ describe('0810 de cargo compartido', () => {
     })
   })
 })
+
+// Después de la característica, un número de México no empieza con 0: estos no son de nadie.
+describe('escrito como en México, sin el código de país', () => {
+  test.each(['55 0912 3579', '56 0912 3579', '33 0912 3579', '81 0912-3579', '(55) 0912 3579'])(
+    '%s no arma ningún número y avisa de dónde puede ser',
+    (entrada) => {
+      const r = normalize(entrada)
+      expect(r.error).toBe(true)
+      expect(r.e164).toBe('')
+      expect(avisos(r)).toContainEqual({
+        codigo: 'falta-codigo-de-pais',
+        prefijo: '52',
+        pais: 'México',
+      })
+    },
+  )
+
+  test('aunque termine como una característica argentina', () => {
+    const r = normalize('55 0912 2291')
+    expect(r.e164).toBe('')
+    expect(codigos(r)).toContain('falta-codigo-de-pais')
+  })
+
+  test('agrupado de otra forma, la característica escrita atrás se sigue rescatando', () => {
+    const r = normalize('55-0912 2291')
+    expect(r.e164).toBe('+5492291550912')
+    expect(r.certeza).toBe('Media')
+    expect(codigos(r)).toContain('invertidos')
+  })
+})
+
+describe('sin + ni 00, un número extranjero se arma solo si puede existir', () => {
+  test.each(['5509123579', '3309123579', '5309123579'])(
+    '%s: con 10 dígitos no se toman los primeros como código de país',
+    (entrada) => {
+      const r = normalize(entrada)
+      expect(r.tipo).not.toBe('probable-extranjero')
+      expect(codigos(r)).not.toContain('probable-extranjero')
+    },
+  )
+
+  test('con 11 dígitos y válido para su país, se arma', () => {
+    const r = normalize('59899123456')
+    expect(r.tipo).toBe('probable-extranjero')
+    expect(r.e164).toBe('+59899123456')
+  })
+
+  test('con 11 dígitos pero imposible en ese país, no', () => {
+    const r = normalize('59800123456')
+    expect(r.error).toBe(true)
+    expect(r.e164).toBe('')
+  })
+})
+
+describe('un texto con dígitos después del número', () => {
+  test.each([
+    ['0351 15-911-1234 (llamar después de las 18)', '(llamar después de las 18)'],
+    ['0351 911-1234 de 9 a 18', 'de 9 a 18'],
+    ['Cel: 0351 15 911-1234 piso 3 dto 12', 'piso 3 dto 12'],
+  ])('%s', (entrada, texto) => {
+    const r = normalize(entrada)
+    expect(r.e164).toBe('+5493519111234')
+    expect(r.original).toBe(entrada)
+    expect(r.certeza).toBe('Media')
+    expect(avisos(r)).toContainEqual({ codigo: 'texto-aparte', texto })
+  })
+
+  test('si lo que sigue puede ser otro teléfono, no se descarta', () => {
+    const r = normalize('0351 911-1234 casa 912-3579')
+    expect(codigos(r)).not.toContain('texto-aparte')
+  })
+})

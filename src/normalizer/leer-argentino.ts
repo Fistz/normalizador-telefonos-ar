@@ -6,6 +6,7 @@
 import { type Aviso, conAvisos } from './avisos.ts'
 import { COUNTRY_CODES } from './constants.ts'
 import { applyCorrections } from './corrections.ts'
+import { clasificarExtranjero, pareceDeMexico } from './extranjeros.ts'
 import { errorResult } from './helpers.ts'
 import type { Certeza, IndEntry, IndbloqEntry, NormalizeResult } from './types.ts'
 
@@ -232,17 +233,20 @@ export function leerArgentino(
 
     if (!matchedInd) {
       // Heurística: ¿posible número extranjero sin '+'?
-      // Si tiene 10-12 dígitos y empieza con un prefijo de país conocido (distinto de 54),
-      // mejor clasificarlo como probable extranjero que tirarlo como error genérico.
+      // Si tiene 11 o 12 dígitos, empieza con un prefijo de país conocido (distinto de 54) y
+      // libphonenumber lo da por válido, mejor clasificarlo como probable extranjero que tirarlo
+      // como error genérico. Con 10 no se arma: es el largo de un número completo sin código de
+      // país en varios lugares, y tomar los primeros dígitos como código inventaría otro.
       // Un número argentino sin característica arranca muchas veces con 4 ("4412345 0320"):
       // sin + ni 00 no se lo sugiere como de Reino Unido, Noruega o Suiza.
       if (
-        digitsOriginal.length >= 10 &&
+        digitsOriginal.length >= 11 &&
         digitsOriginal.length <= 12 &&
         !digitsOriginal.startsWith('4')
       ) {
         const cc = buscarCodigoDePais(digitsOriginal, 11)
-        if (cc) {
+        // El +1 ya pasó por la forma de su plan (NANP).
+        if (cc && (cc === '1' || clasificarExtranjero(digitsOriginal)?.valido)) {
           return conAvisos(
             {
               original: rawStr,
@@ -263,7 +267,11 @@ export function leerArgentino(
           )
         }
       }
-      return errorResult(rawStr, { codigo: 'indicativo-no-reconocido', digitos: digits })
+      const motivos: Aviso[] = [{ codigo: 'indicativo-no-reconocido', digitos: digits }]
+      if (pareceDeMexico(rawStr)) {
+        motivos.push({ codigo: 'falta-codigo-de-pais', prefijo: '52', pais: COUNTRY_CODES['52'] })
+      }
+      return errorResult(rawStr, ...motivos)
     }
   }
 
@@ -362,6 +370,11 @@ export function leerArgentino(
     certeza = 'Media'
   } else {
     certeza = 'Baja'
+  }
+
+  // El 11 lo puso el normalizador: es lo más probable, pero nadie lo escribió.
+  if (certeza === 'Alta' && avisos.some((a) => a.codigo === 'caracteristica-11-inferida')) {
+    certeza = 'Media'
   }
 
   // Excel muestra un número largo como 5,49xxxE+12 y, si se copia o se guarda así, los dígitos
